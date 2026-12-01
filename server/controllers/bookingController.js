@@ -286,7 +286,8 @@ const createAppointment = asyncHandler(async (req, res) => {
     .populate('staffId', 'name roleTitle phone');
 
   // SMS / Phone Notification Message Dispatch
-  const hostUrl = req.headers?.host ? `http://${req.headers.host}` : 'http://localhost:5000';
+  const proto = req.headers?.['x-forwarded-proto'] || req.protocol || 'http';
+  const hostUrl = req.headers?.host ? `${proto}://${req.headers.host}` : 'http://localhost:5000';
   const smsBody = `QueueLess: Hi ${resolvedCustomerName}, your appointment at ${salon.salonName} for "${service.serviceName}" on ${appointmentDate} at ${time} is CONFIRMED! Your Queue Token is #${tokenNumber}. Specialist: ${assignedStaff.name}. Track live queue: ${hostUrl}/salon.html?id=${salonId}`;
 
   const smsConfirmation = await sendSmsNotification({

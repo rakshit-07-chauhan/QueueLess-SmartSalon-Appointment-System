@@ -19,6 +19,9 @@ const uploadRoutes = require('./routes/uploadRoutes');
 
 const app = express();
 
+// Trust reverse proxy headers (Render, Railway, Nginx) for accurate HTTPS & IP rate-limiting
+app.set('trust proxy', 1);
+
 // 1. CORS Configuration
 app.use(corsMiddleware);
 

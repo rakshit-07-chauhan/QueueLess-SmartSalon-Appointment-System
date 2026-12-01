@@ -3,9 +3,13 @@
  * Provides standardized Fetch API wrappers with JWT token & session management
  */
 
-const API_BASE_URL = window.location.origin.includes('5000') 
-  ? `${window.location.origin}/api`
-  : 'http://localhost:5000/api';
+const isSeparateDevServer =
+  window.location.protocol === 'file:' ||
+  ['5500', '3000'].includes(window.location.port);
+
+const API_BASE_URL = isSeparateDevServer
+  ? 'http://localhost:5000/api'
+  : `${window.location.origin}/api`;
 
 /**
  * Perform a JSON API request
