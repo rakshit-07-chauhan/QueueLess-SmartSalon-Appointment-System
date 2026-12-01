@@ -1,0 +1,36 @@
+{
+  "name": "queueless",
+  "version": "1.0.0",
+  "description": "QueueLess - Smart Salon Appointment & Queue Management System",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "seed": "node server/seed.js",
+    "test": "node server/test_full_integration.js",
+    "test:queue": "node server/test_queue_suite.js",
+    "test:booking": "node server/test_booking_suite.js",
+    "test:security": "node server/test_security_audit_suite.js",
+    "test:all": "node server/test_full_integration.js && node server/test_booking_suite.js && node server/test_queue_suite.js && node server/test_security_audit_suite.js"
+  },
+  "keywords": [
+    "salon-management",
+    "appointment-booking",
+    "queue-management",
+    "real-time",
+    "socket.io",
+    "mongodb"
+  ],
+  "author": "Rakshit Chauhan, Rohit Kumar, Ritesh Kumar Tripathi",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.0",
+    "socket.io": "^4.8.4"
+  }
+}

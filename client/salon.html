@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salon Details &amp; Service Catalogue — QueueLess</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      /* Salon Header & Gallery */
+      .salon-hero {
+        background-color: var(--bg-surface);
+        padding: 40px 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .salon-hero-content {
+        display: flex;
+        gap: 35px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .gallery-container {
+        flex: 1;
+        min-width: 320px;
+        max-width: 500px;
+      }
+      .main-cover-wrapper {
+        position: relative;
+        width: 100%;
+        height: 280px;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--border-card);
+        box-shadow: var(--shadow-card);
+        background-color: #1a1a24;
+      }
+      .main-cover-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .main-cover-img:hover {
+        transform: scale(1.02);
+      }
+      .distance-badge-overlay {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(12, 12, 16, 0.85);
+        backdrop-filter: blur(8px);
+        color: var(--accent-amber);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        font-size: 0.82rem;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      }
+      .gallery-thumbnails {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .gallery-thumb {
+        width: 72px;
+        height: 52px;
+        border-radius: var(--radius-sm);
+        object-fit: cover;
+        cursor: pointer;
+        border: 1px solid var(--border-card);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+      }
+      .gallery-thumb.active,
+      .gallery-thumb:hover {
+        border-color: var(--accent-amber);
+        transform: scale(1.05);
+      }
+      .salon-hero-info {
+        flex: 1.2;
+        min-width: 300px;
+      }
+      .info-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 14px 0 18px 0;
+      }
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: var(--bg-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .badge-pill.status-open {
+        background-color: var(--color-success-bg);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      .badge-pill.status-closed {
+        background-color: var(--color-error-bg);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.3);
+      }
+
+      /* Services Catalogue Controls */
+      .catalogue-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 15px 20px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-lg);
+      }
+      .category-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .cat-tab-btn {
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-subtle);
+        background-color: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.83rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+      }
+      .cat-tab-btn.active,
+      .cat-tab-btn:hover {
+        background-color: var(--navy-primary);
+        color: #FFFFFF;
+        border-color: var(--navy-primary);
+        font-weight: 700;
+      }
+      .service-search-input {
+        padding: 8px 14px;
+        background-color: var(--bg-input);
+        color: var(--text-white);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-pill);
+        font-size: 0.88rem;
+        min-width: 200px;
+      }
+
+      /* Service Card Enhancements */
+      .service-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .service-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-highlight);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      }
+      .service-card-thumb {
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        margin-bottom: 12px;
+        background-color: #1a1a24;
+      }
+      .service-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .service-price {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--accent-amber);
+      }
+
+      /* Booking Modal */
+      .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        padding: 20px;
+      }
+      .modal-card {
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-xl);
+        max-width: 580px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 28px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        border: 1px solid var(--border-card);
+        position: relative;
+        color: var(--text-primary);
+      }
+      .modal-close-btn {
+        position: absolute;
+        top: 15px;
+        right: 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+      .modal-close-btn:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .selected-service-banner {
+        background-color: var(--bg-surface-elevated);
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        margin-bottom: 18px;
+      }
+
+      /* Time Slots Grid Picker */
+      .slots-picker-wrap {
+        margin: 15px 0;
+      }
+      .slots-picker-header {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .slots-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-height: 170px;
+        overflow-y: auto;
+        padding: 4px;
+      }
+      .slot-chip {
+        padding: 7px 14px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--bg-surface-elevated);
+        color: var(--text-primary);
+        border-radius: var(--radius-sm);
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .slot-chip:hover {
+        border-color: var(--border-highlight);
+        background-color: var(--bg-surface-hover);
+      }
+      .slot-chip.selected {
+        background-color: var(--accent-amber);
+        color: var(--navy-primary);
+        border-color: #E59810;
+        font-weight: 800;
+        box-shadow: 0 4px 14px rgba(255, 176, 32, 0.4);
+      }
+      .slot-badge-stylist {
+        font-size: 0.72rem;
+        opacity: 0.85;
+      }
+
+      /* Confirmation Screen */
+      .confirmation-card {
+        text-align: center;
+        padding: 10px 0;
+      }
+      .conf-icon {
+        font-size: 3rem;
+        margin-bottom: 8px;
+      }
+      .token-badge-box {
+        background: rgba(255, 176, 32, 0.12);
+        border: 1px dashed var(--accent-amber);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        margin: 18px 0;
+      }
+      .token-number-lg {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: var(--navy-primary);
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+      }
+      .conf-meta-table {
+        width: 100%;
+        text-align: left;
+        margin: 16px 0;
+        font-size: 0.88rem;
+      }
+      .conf-meta-table td {
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .conf-meta-table td:first-child {
+        color: var(--text-muted);
+        width: 40%;
+      }
+      .conf-meta-table td:last-child {
+        font-weight: 700;
+        color: var(--text-white);
+      }
+
+      /* Alert states */
+      .alert {
+        padding: 12px 16px;
+        border-radius: var(--radius-md);
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+      }
+      .alert-error {
+        background-color: var(--color-error-bg);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+      .alert-success {
+        background-color: var(--color-success-bg);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+      .alert-info {
+        background-color: rgba(245, 158, 11, 0.1);
+        color: var(--accent-amber);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+      }
+
+      /* My Bookings List */
+      .booking-history-item {
+        background-color: var(--bg-surface-elevated);
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .booking-status-tag {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      .status-scheduled {
+        background-color: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+      }
+      .status-confirmed {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
+      }
+      .status-in-queue {
+        background-color: rgba(245, 158, 11, 0.15);
+        color: #fde047;
+      }
+      .status-in-service {
+        background-color: rgba(236, 72, 153, 0.15);
+        color: #f472b6;
+      }
+      .status-completed {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+      }
+      .status-cancelled, .status-rejected {
+        background-color: rgba(239, 68, 68, 0.15);
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Navbar ===== -->
+    <header class="navbar">
+      <div class="container">
+        <a href="index.html" class="brand">QueueLess — Smart Salon</a>
+        <nav class="nav-links">
+          <a href="index.html">← Back to Nearby Discovery</a>
+          <a href="#services">Services Catalogue</a>
+          <a href="#stylists">Stylists</a>
+          <a href="javascript:void(0)" onclick="openMyBookingsModal()">My Appointments</a>
+          <a href="javascript:void(0)" onclick="openLiveQueueTracker()" style="color:var(--accent-amber);font-weight:bold;">⚡ Live Queue</a>
+        </nav>
+        <div class="nav-cta" id="nav-user-indicator">
+          <!-- Populated by JS based on user session -->
+          <a href="auth.html" class="btn btn-primary btn-sm">🏢 Salon Partner Portal ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== Loading State ===== -->
+    <div id="page-loading-state" style="text-align:center;padding:80px 20px;">
+      <div style="display:inline-block;width:38px;height:38px;border:3px solid var(--border-subtle);border-top-color:var(--accent-amber);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+      <p style="margin-top:14px;color:var(--accent-amber);font-weight:bold;font-size:1.1rem;">Retrieving salon profile &amp; services catalogue...</p>
+    </div>
+
+    <!-- ===== Error State ===== -->
+    <div id="page-error-state" style="display:none;text-align:center;padding:70px 20px;max-width:600px;margin:40px auto;background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);">
+      <div style="font-size:3rem;margin-bottom:12px;">⚠️</div>
+      <h2 style="color:var(--accent-amber);margin-bottom:8px;">Salon Not Found</h2>
+      <p id="page-error-message" style="color:var(--text-secondary);margin-bottom:20px;">The requested salon could not be located or has been deactivated.</p>
+      <a href="index.html" class="btn btn-primary">Return to Nearby Salons</a>
+    </div>
+
+    <!-- ===== Main Salon Profile Content (Initially Hidden) ===== -->
+    <div id="salon-profile-content" style="display:none;">
+
+      <!-- ===== Salon Hero Banner & Gallery ===== -->
+      <section class="salon-hero">
+        <div class="container">
+          <div class="salon-hero-content">
+
+            <!-- Gallery & Photos -->
+            <div class="gallery-container">
+              <div class="main-cover-wrapper">
+                <img id="main-cover-img" src="" alt="Salon View" class="main-cover-img" />
+                <span id="distance-badge-overlay" class="distance-badge-overlay" style="display:none;">
+                  📍 450 m away
+                </span>
+              </div>
+              <div id="gallery-thumbnails" class="gallery-thumbnails">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Salon Information -->
+            <div class="salon-hero-info">
+              <span class="eyebrow" id="salon-city-badge">Verified Partner Salon</span>
+              <h1 id="salon-name" style="font-size:2.3rem;margin-bottom:6px;"></h1>
+              <p id="salon-description" style="color:#555;font-size:0.95rem;line-height:1.6;margin-bottom:12px;"></p>
+              
+              <p style="color:#333;font-size:0.92rem;margin-bottom:14px;" id="salon-full-address">
+                📍 <strong>Address:</strong> Loading address...
+              </p>
+
+              <!-- Live Information Badges -->
+              <div class="info-badges">
+                <span class="badge-pill" id="badge-status">● Open Today</span>
+                <span class="badge-pill" id="badge-hours">🕒 Hours: 09:00 – 21:00</span>
+                <span class="badge-pill" id="badge-holidays">🏖️ Weekly Off: None</span>
+                <span class="badge-pill" id="badge-phone">📞 <a href="#" id="phone-link" style="color:inherit;"></a></span>
+              </div>
+
+              <div>
+                <a href="#services" class="btn btn-primary" style="padding:10px 22px;">
+                  Explore Service Menu &amp; Book ➜
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Service Catalogue Section ===== -->
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Service Menu</span>
+            <h2>Services Worth Showing Up For</h2>
+            <p>From a quick trim to full bridal glam — transparent pricing and clear estimated service duration.</p>
+          </div>
+
+          <!-- Catalogue Filtering & Search Controls -->
+          <div class="catalogue-controls">
+            <div class="category-tabs" id="category-filter-tabs">
+              <button class="cat-tab-btn active" onclick="filterServices('All')">All Services</button>
+              <button class="cat-tab-btn" onclick="filterServices('Hair')">Hair</button>
+              <button class="cat-tab-btn" onclick="filterServices('Skin')">Skin &amp; Facial</button>
+              <button class="cat-tab-btn" onclick="filterServices('Nails')">Nails</button>
+              <button class="cat-tab-btn" onclick="filterServices('Makeup')">Makeup</button>
+              <button class="cat-tab-btn" onclick="filterServices('Spa')">Spa &amp; Massage</button>
+            </div>
+            <div>
+              <input type="text" id="service-search-input" placeholder="Search service name..." class="service-search-input" oninput="handleServiceSearch(event)" />
+            </div>
+          </div>
+
+          <!-- Services Grid -->
+          <div class="card-grid" id="services-grid">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Empty Service State -->
+          <div id="services-empty-state" style="display:none;text-align:center;padding:50px 20px;background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);max-width:550px;margin:20px auto;">
+            <div style="font-size:2.5rem;margin-bottom:10px;">✂️</div>
+            <h3 style="color:var(--text-white);margin-bottom:6px;">No Services Found</h3>
+            <p id="services-empty-text" style="color:var(--text-secondary);font-size:0.9rem;">No active services match the selected filter.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Stylists Roster Section ===== -->
+      <section class="section section-alt" id="stylists">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Our Stylists</span>
+            <h2>Stylists Who Know Their Craft</h2>
+            <p>Certified artists trained to deliver consistent, top-quality results.</p>
+          </div>
+
+          <div class="card-grid" id="staff-grid">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===== Interactive Appointment Booking Modal ===== -->
+    <div class="modal-backdrop" id="booking-modal-backdrop">
+      <div class="modal-card">
+        <button class="modal-close-btn" onclick="closeBookingModal()">✕</button>
+
+        <!-- Booking Form View -->
+        <div id="booking-form-view">
+          <span class="eyebrow">Appointment Reservation</span>
+          <h2 style="margin:6px 0 14px 0;font-size:1.4rem;color:var(--text-white);">Book Your Slot</h2>
+
+          <div id="modal-alert" class="alert" style="display:none;"></div>
+
+          <!-- Selected Service Details Banner -->
+          <div class="selected-service-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong id="modal-service-name" style="color:var(--text-white);font-size:1.1rem;display:block;"></strong>
+                <span id="modal-service-duration" style="font-size:0.85rem;color:var(--text-secondary);"></span>
+              </div>
+              <div id="modal-service-price" style="font-size:1.25rem;font-weight:bold;color:var(--accent-amber);"></div>
+            </div>
+          </div>
+
+          <!-- Guest Booking Notice -->
+          <div id="modal-auth-notice" class="alert alert-info" style="display:block;">
+            ⚡ <span><strong>Instant Guest Booking:</strong> No account or login required. Enter your name and phone below to receive your digital queue token.</span>
+          </div>
+
+          <!-- Booking Form -->
+          <form id="appointment-form" onsubmit="handleAppointmentSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+            <input type="hidden" id="book-service-id" />
+            <input type="hidden" id="book-time" required />
+
+            <!-- Stylist Selection (Populated via qualified staff API) -->
+            <div class="field">
+              <label for="book-stylist">Select Preferred Stylist</label>
+              <select id="book-stylist" onchange="handleDateOrStylistChange()">
+                <option value="">Any Available Specialist (Auto-Assign)</option>
+              </select>
+              <small style="color:var(--text-muted);font-size:0.78rem;">Displaying stylists certified for this service</small>
+            </div>
+
+            <!-- Date Picker -->
+            <div class="field">
+              <label for="book-date">Appointment Date</label>
+              <input type="date" id="book-date" required onchange="handleDateOrStylistChange()" />
+            </div>
+
+            <!-- Real-Time Slot Picker -->
+            <div class="slots-picker-wrap">
+              <div class="slots-picker-header">
+                <span>Available Time Slots</span>
+                <span id="slots-count-badge" style="font-size:0.8rem;color:var(--accent-amber);"></span>
+              </div>
+
+              <div id="slots-loading" style="display:none;padding:12px;text-align:center;color:var(--accent-amber);font-size:0.88rem;">
+                🔄 Computing real-time slot availability...
+              </div>
+
+              <div id="slots-notice" style="display:none;padding:12px;background-color:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:6px;font-size:0.86rem;color:var(--accent-amber);text-align:center;">
+                <!-- Holiday or full message -->
+              </div>
+
+              <div class="slots-grid" id="slots-container">
+                <!-- Slot chip buttons populated dynamically via availability API -->
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="book-cust-name">Customer Name</label>
+                <input type="text" id="book-cust-name" required placeholder="Your Full Name" />
+              </div>
+              <div class="field">
+                <label for="book-cust-phone">Mobile Number</label>
+                <input type="tel" id="book-cust-phone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="book-notes">Notes for Stylist (Optional)</label>
+              <textarea id="book-notes" placeholder="Special preferences, allergies, hair length, etc." style="min-height:55px;"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="modal-submit-btn" style="width:100%;margin-top:10px;">
+              Confirm Appointment Reservation
+            </button>
+          </form>
+        </div>
+
+        <!-- Booking Confirmation Screen (Shown after successful POST /api/appointments) -->
+        <div id="booking-confirmation-view" style="display:none;" class="confirmation-card">
+          <div class="conf-icon">🎉</div>
+          <span class="eyebrow" style="color:#34d399;">Reservation Confirmed</span>
+          <h2 style="font-size:1.5rem;margin:4px 0 12px 0;color:var(--text-white);">Appointment Scheduled!</h2>
+          <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:14px;">Your appointment has been recorded in QueueLess. Please arrive 10 minutes prior to your slot.</p>
+
+          <div class="token-badge-box">
+            <div style="font-size:0.85rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:bold;">Your Queue Token Number</div>
+            <div class="token-number-lg" id="conf-token-number">Q-101</div>
+            <div style="font-size:0.85rem;color:var(--accent-amber);font-weight:bold;" id="conf-booking-ref">Ref: QL-BK-XXXXX</div>
+          </div>
+
+          <table class="conf-meta-table">
+            <tr>
+              <td>Salon</td>
+              <td id="conf-salon-name"></td>
+            </tr>
+            <tr>
+              <td>Service</td>
+              <td id="conf-service-name"></td>
+            </tr>
+            <tr>
+              <td>Stylist</td>
+              <td id="conf-stylist-name"></td>
+            </tr>
+            <tr>
+              <td>Date &amp; Time</td>
+              <td id="conf-date-time"></td>
+            </tr>
+            <tr>
+              <td>Total Amount</td>
+              <td id="conf-price"></td>
+            </tr>
+            <tr>
+              <td>Status</td>
+              <td><span class="booking-status-tag status-scheduled">Scheduled</span></td>
+            </tr>
+          </table>
+
+          <!-- Simulated SMS Confirmation Card -->
+          <div id="conf-sms-box" style="margin-top:14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-sm);padding:12px;text-align:left;">
+            <div style="font-size:0.82rem;color:#10b981;font-weight:700;margin-bottom:4px;">
+              📱 SMS Confirmation Sent to <span id="conf-sms-phone" style="color:#ffffff;text-decoration:underline;"></span>
+            </div>
+            <div id="conf-sms-msg" style="font-size:0.8rem;color:#d1d5db;margin-bottom:8px;line-height:1.4;"></div>
+            <a href="#" id="conf-whatsapp-btn" target="_blank" class="btn btn-sm" style="background:#25D366;color:#ffffff;border:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;padding:4px 10px;text-decoration:none;">
+              💬 Open on WhatsApp
+            </a>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:18px;">
+            <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeBookingModal()">Done</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="switchToMyBookings()">View My Bookings</button>
+            <button type="button" class="btn btn-primary" style="flex:1.2;background-color:#03543f;color:#6ee7b7;border-color:#31c48d;" onclick="trackCurrentToken()">⚡ Live Queue</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== Live Queue Tracker Modal ===== -->
+    <div class="modal-backdrop" id="live-queue-tracker-modal">
+      <div class="modal-card" style="max-width:500px;text-align:center;">
+        <button class="modal-close-btn" onclick="closeLiveQueueTracker()">✕</button>
+
+        <span class="eyebrow" style="color:#34d399;">Live Queue Status</span>
+        <h2 style="font-size:1.4rem;margin:4px 0 14px 0;color:var(--text-white);">Real-Time Queue Tracker</h2>
+
+        <div id="tracker-loading" style="padding:30px;color:var(--accent-amber);">
+          🔄 Loading live queue status...
+        </div>
+
+        <div id="tracker-content" style="display:none;">
+          <!-- Big Token Display -->
+          <div style="background:var(--bg-surface-elevated);border:2px dashed var(--accent-amber);border-radius:10px;padding:16px;margin-bottom:16px;">
+            <div style="font-size:0.8rem;text-transform:uppercase;color:var(--text-muted);font-weight:bold;">Your Queue Token</div>
+            <div id="tracker-token" style="font-size:2.5rem;font-weight:800;color:var(--accent-amber);letter-spacing:2px;margin:4px 0;">#Q-101</div>
+            <div id="tracker-customer-name" style="font-size:0.9rem;color:var(--text-secondary);">Rahul Sharma</div>
+          </div>
+
+          <!-- Live Status Banner -->
+          <div id="tracker-status-box" style="padding:14px;border-radius:8px;font-weight:bold;margin-bottom:18px;font-size:1.05rem;background:rgba(245,158,11,0.15);color:#fde047;border:1px solid rgba(245,158,11,0.3);">
+            ⏳ Waiting in Line
+          </div>
+
+          <!-- Position & Wait Time Dual Cards -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+            <div style="background:var(--bg-surface-elevated);border:1px solid var(--border-card);border-radius:8px;padding:14px;">
+              <div style="font-size:0.78rem;text-transform:uppercase;color:var(--text-muted);font-weight:bold;">Queue Position</div>
+              <div id="tracker-position" style="font-size:1.9rem;font-weight:800;color:var(--accent-amber);margin:4px 0;">#1</div>
+              <div id="tracker-ahead" style="font-size:0.75rem;color:var(--text-secondary);">0 ahead of you</div>
+            </div>
+            <div style="background:var(--bg-surface-elevated);border:1px solid var(--border-card);border-radius:8px;padding:14px;">
+              <div style="font-size:0.78rem;text-transform:uppercase;color:var(--text-muted);font-weight:bold;">Estimated Wait</div>
+              <div id="tracker-wait" style="font-size:1.9rem;font-weight:800;color:var(--accent-amber);margin:4px 0;">~0 min</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);">Estimated time</div>
+            </div>
+          </div>
+
+          <!-- Service & Stylist Info -->
+          <div style="background:var(--bg-surface-elevated);border:1px solid var(--border-card);border-radius:6px;padding:12px;text-align:left;font-size:0.88rem;margin-bottom:18px;">
+            <div style="margin-bottom:4px;">✂️ Service: <strong id="tracker-service-name" style="color:var(--text-white);">Haircut</strong></div>
+            <div>👤 Assigned Stylist: <strong id="tracker-staff-name" style="color:var(--text-white);">Priya Sharma</strong></div>
+          </div>
+
+          <!-- Socket.IO Pulse Indicator -->
+          <div style="font-size:0.8rem;color:#34d399;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span style="display:inline-block;width:8px;height:8px;background:#10b981;border-radius:50%;animation:pulse 1.5s infinite;"></span>
+            <span>Real-time connected • Updates automatically without page refresh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== My Bookings Modal ===== -->
+    <div class="modal-backdrop" id="my-bookings-modal-backdrop">
+      <div class="modal-card" style="max-width:650px;">
+        <button class="modal-close-btn" onclick="closeMyBookingsModal()">✕</button>
+
+        <span class="eyebrow">Booking History</span>
+        <h2 style="margin:6px 0 12px 0;font-size:1.4rem;color:var(--text-white);">My Appointments</h2>
+
+        <!-- Mobile Number Lookup Form for Guests -->
+        <div style="background:var(--bg-surface-elevated);border:1px solid var(--border-card);border-radius:var(--radius-md);padding:14px;margin-bottom:18px;">
+          <label style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Look up appointments by mobile number</label>
+          <form id="salon-lookup-phone-form" onsubmit="handleSalonLookupPhone(event)" style="display:flex;gap:8px;">
+            <input type="tel" id="salon-lookup-phone" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" required style="flex:1;padding:8px 12px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-white);font-size:0.9rem;" />
+            <button type="submit" class="btn btn-primary" style="padding:8px 16px;font-size:0.85rem;white-space:nowrap;">Find Bookings</button>
+          </form>
+        </div>
+
+        <div id="my-bookings-loading" style="text-align:center;padding:30px;color:var(--accent-amber);display:none;">
+          🔄 Loading appointments...
+        </div>
+
+        <div id="my-bookings-content" style="display:none;">
+          <h3 style="font-size:1.05rem;color:var(--accent-amber);margin-bottom:10px;border-bottom:1px solid var(--border-subtle);padding-bottom:6px;">Upcoming Appointments</h3>
+          <div id="upcoming-bookings-list"></div>
+
+          <h3 style="font-size:1.05rem;color:var(--text-secondary);margin:20px 0 10px 0;border-bottom:1px solid var(--border-subtle);padding-bottom:6px;">Past &amp; Cancelled Appointments</h3>
+          <div id="past-bookings-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+      <div class="container">
+        <div>
+          <a href="index.html" class="brand">QueueLess — Smart Salon</a>
+          <p>Digitizing salon appointments and queues for effortless personal care.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 QueueLess System.
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      if (typeof io === 'undefined') {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.socket.io/4.7.5/socket.io.min.js';
+        document.head.appendChild(s);
+      }
+    </script>
+    <script src="js/api.js"></script>
+    <script>
+      let currentSalon = null;
+      let allServices = [];
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let currentBookingService = null;
+      let selectedSlotTime = null;
+      let latestBookedToken = null;
+      let customerSocket = null;
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        updateNavbarAuth();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const salonId = urlParams.get('id');
+
+        if (!salonId) {
+          showErrorState('No salon ID specified in URL.');
+          return;
+        }
+
+        const lat = urlParams.get('lat') || localStorage.getItem('queueless_user_lat');
+        const lng = urlParams.get('lng') || localStorage.getItem('queueless_user_lng');
+        const queryParams = lat && lng ? `?lat=${lat}&lng=${lng}` : '';
+
+        try {
+          const res = await window.queuelessApi.get(`/salons/${salonId}${queryParams}`);
+          currentSalon = res.salon;
+          allServices = currentSalon.services || [];
+
+          renderSalonProfile(currentSalon);
+          renderServiceCatalogue(allServices);
+          renderStaffRoster(currentSalon.staff || []);
+
+          // Setup initial date limits (min: today, max: today + 30 days)
+          const now = new Date();
+          const today = now.toISOString().split('T')[0];
+          const maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+          const dateInput = document.getElementById('book-date');
+          if (dateInput) {
+            dateInput.min = today;
+            dateInput.max = maxDate;
+            dateInput.value = today;
+          }
+
+          document.getElementById('page-loading-state').style.display = 'none';
+          document.getElementById('salon-profile-content').style.display = 'block';
+
+        } catch (err) {
+          showErrorState(err.message || 'Failed to load salon details.');
+        }
+      });
+
+      function updateNavbarAuth() {
+        const user = window.queuelessApi.getCachedUser();
+        const indicator = document.getElementById('nav-user-indicator');
+        if (user && indicator) {
+          indicator.innerHTML = `
+            <span style="font-size:0.85rem;color:var(--accent-amber);font-weight:bold;margin-right:8px;">Hi, ${escapeHtml(user.name.split(' ')[0])}</span>
+            <a href="admin.html" class="btn btn-primary btn-sm" style="margin-right:6px;">Dashboard ↗</a>
+            <button onclick="handleLogout()" class="btn btn-ghost btn-sm" style="font-size:0.75rem;padding:4px 10px;">Logout</button>
+          `;
+        } else if (indicator) {
+          indicator.innerHTML = `
+            <a href="auth.html" class="btn btn-primary btn-sm">🏢 Salon Partner Portal ↗</a>
+          `;
+        }
+      }
+
+      function handleLogout() {
+        window.queuelessApi.logout();
+        window.location.reload();
+      }
+
+      function renderSalonProfile(salon) {
+        document.title = `${salon.salonName} — QueueLess`;
+
+        document.getElementById('salon-name').innerText = salon.salonName;
+        document.getElementById('salon-description').innerText = salon.description || 'Welcome to ' + salon.salonName + ', offering premium hair, skin, and grooming treatments.';
+        document.getElementById('salon-city-badge').innerText = `${salon.city}, ${salon.state} • Verified Partner`;
+        document.getElementById('salon-full-address').innerHTML = `📍 <strong>Address:</strong> ${escapeHtml(salon.address)}, ${escapeHtml(salon.city)}, ${escapeHtml(salon.state)} - ${salon.pincode}`;
+
+        const phoneLink = document.getElementById('phone-link');
+        phoneLink.href = `tel:${salon.phone}`;
+        phoneLink.innerText = salon.phone;
+
+        document.getElementById('badge-hours').innerText = `🕒 Hours: ${salon.openingHours || '09:00'} – ${salon.closingHours || '21:00'}`;
+        
+        const statusBadge = document.getElementById('badge-status');
+        if (salon.isOpenToday) {
+          statusBadge.innerText = '● Open Today';
+          statusBadge.className = 'badge-pill status-open';
+        } else {
+          statusBadge.innerText = salon.isHolidayToday ? `🏖️ Weekly Off (${salon.currentDay})` : '● Closed';
+          statusBadge.className = 'badge-pill status-closed';
+        }
+
+        const holidays = salon.weeklyHolidays && salon.weeklyHolidays.length > 0
+          ? salon.weeklyHolidays.join(', ')
+          : 'Open All Week';
+        document.getElementById('badge-holidays').innerText = `🏖️ Holidays: ${holidays}`;
+
+        if (salon.distanceFormatted) {
+          const distOverlay = document.getElementById('distance-badge-overlay');
+          distOverlay.innerText = `📍 ${salon.distanceFormatted} away`;
+          distOverlay.style.display = 'inline-block';
+        }
+
+        renderGallery(salon.images);
+      }
+
+      function renderGallery(images) {
+        const defaultImages = [
+          'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=700&q=80',
+          'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=700&q=80',
+          'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=700&q=80',
+          'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80'
+        ];
+
+        const galleryImages = (images && images.length > 0) ? images : defaultImages;
+        const mainCover = document.getElementById('main-cover-img');
+        mainCover.src = galleryImages[0];
+
+        const thumbContainer = document.getElementById('gallery-thumbnails');
+        thumbContainer.innerHTML = galleryImages.map((imgUrl, idx) => `
+          <img src="${imgUrl}" alt="Thumbnail ${idx + 1}" class="gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="switchCoverImage('${imgUrl}', this)" />
+        `).join('');
+      }
+
+      function switchCoverImage(imgUrl, el) {
+        document.getElementById('main-cover-img').src = imgUrl;
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+        if (el) el.classList.add('active');
+      }
+
+      function renderServiceCatalogue(services) {
+        const grid = document.getElementById('services-grid');
+        const emptyState = document.getElementById('services-empty-state');
+        const emptyText = document.getElementById('services-empty-text');
+
+        const filtered = services.filter(s => {
+          const matchCat = activeCategory === 'All' || (s.category && s.category.toLowerCase() === activeCategory.toLowerCase());
+          const matchSearch = !searchQuery || s.serviceName.toLowerCase().includes(searchQuery.toLowerCase()) || (s.description && s.description.toLowerCase().includes(searchQuery.toLowerCase()));
+          return matchCat && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          emptyState.style.display = 'block';
+          emptyText.innerText = searchQuery
+            ? `No services matching "${searchQuery}".`
+            : `No services found in category "${activeCategory}".`;
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        grid.innerHTML = filtered.map(s => {
+          const fallbackImages = {
+            'Hair': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=400&q=80',
+            'Skin': 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=400&q=80',
+            'Nails': 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80',
+            'Makeup': 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=400&q=80',
+            'Spa': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=400&q=80'
+          };
+          const imgUrl = s.image || fallbackImages[s.category] || fallbackImages['Hair'];
+
+          return `
+            <div class="card service-card">
+              <div>
+                <img src="${imgUrl}" alt="${escapeHtml(s.serviceName)}" class="service-card-thumb" />
+                <span class="tag">${escapeHtml(s.category || 'Hair')}</span>
+                
+                <div class="service-header-row">
+                  <h3 style="font-size:1.15rem;margin:0;">${escapeHtml(s.serviceName)}</h3>
+                  <div class="service-price">₹${s.price}</div>
+                </div>
+
+                <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:10px;">
+                  ${escapeHtml(s.description || 'Professional styling treatment tailored to you.')}
+                </p>
+
+                <div class="price-row" style="margin-top:0;padding-top:8px;">
+                  <span>Estimated Duration</span>
+                  <span style="color:var(--accent-amber);font-weight:bold;">⏱ ${s.durationMinutes} min</span>
+                </div>
+              </div>
+
+              <div style="margin-top:14px;border-top:1px dashed var(--border-subtle);padding-top:12px;">
+                <button class="btn btn-primary" style="width:100%;padding:10px 14px;font-size:0.92rem;" onclick="openBookingModal('${s._id}', '${escapeHtml(s.serviceName)}', ${s.price}, ${s.durationMinutes})">
+                  Book Appointment ➜
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function filterServices(category) {
+        activeCategory = category;
+        document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.innerText.toLowerCase().includes(category.toLowerCase()));
+        });
+        renderServiceCatalogue(allServices);
+      }
+
+      function handleServiceSearch(e) {
+        searchQuery = e.target.value.trim();
+        renderServiceCatalogue(allServices);
+      }
+
+      function renderStaffRoster(staff) {
+        const grid = document.getElementById('staff-grid');
+        if (!staff || staff.length === 0) {
+          grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:var(--text-muted);">No stylists currently listed.</p>';
+          return;
+        }
+
+        grid.innerHTML = staff.map(st => {
+          const initials = st.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+          const start = st.workingSchedule?.startTime || '09:00';
+          const end = st.workingSchedule?.endTime || '20:00';
+
+          return `
+            <div class="card" style="text-align:center;">
+              <div class="stylist-photo" style="margin:0 auto 12px auto;">${initials}</div>
+              <h3 style="margin-bottom:4px;color:var(--text-white);">${escapeHtml(st.name)}</h3>
+              <p style="color:var(--accent-amber);font-weight:bold;font-size:0.88rem;margin-bottom:8px;">
+                ${escapeHtml(st.roleTitle || 'Senior Stylist')}
+              </p>
+              <div class="price-row" style="justify-content:center;font-size:0.82rem;color:var(--text-secondary);">
+                <span>Shift Hours: ${start} – ${end}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /**
+       * Open Booking Modal with Selected Service
+       */
+      async function openBookingModal(serviceId, serviceName, price, durationMinutes) {
+        currentBookingService = { serviceId, serviceName, price, durationMinutes };
+        selectedSlotTime = null;
+
+        const modal = document.getElementById('booking-modal-backdrop');
+        const formView = document.getElementById('booking-form-view');
+        const confView = document.getElementById('booking-confirmation-view');
+        const alertBox = document.getElementById('modal-alert');
+        const authNotice = document.getElementById('modal-auth-notice');
+
+        formView.style.display = 'block';
+        confView.style.display = 'none';
+        alertBox.style.display = 'none';
+
+        document.getElementById('book-service-id').value = serviceId;
+        document.getElementById('book-time').value = '';
+        document.getElementById('modal-service-name').innerText = serviceName;
+        document.getElementById('modal-service-duration').innerText = `Estimated Duration: ${durationMinutes} minutes`;
+        document.getElementById('modal-service-price').innerText = `₹${price}`;
+
+        // Reset customer name & mobile number fields so every booking starts fresh
+        const nameInput = document.getElementById('book-cust-name');
+        const phoneInput = document.getElementById('book-cust-phone');
+        if (nameInput) {
+          nameInput.value = '';
+          nameInput.setAttribute('autocomplete', 'off');
+        }
+        if (phoneInput) {
+          phoneInput.value = '';
+          phoneInput.setAttribute('autocomplete', 'off');
+        }
+
+        // Fetch qualified stylists for this service
+        const stylistSelect = document.getElementById('book-stylist');
+        stylistSelect.innerHTML = '<option value="">Loading qualified stylists...</option>';
+
+        try {
+          const res = await window.queuelessApi.get(`/salons/${currentSalon._id}/services/${serviceId}/staff`);
+          const qualifiedStaff = res.staff || [];
+
+          if (qualifiedStaff.length === 0) {
+            stylistSelect.innerHTML = '<option value="">Any Available Specialist (Auto-Assign)</option>';
+          } else {
+            stylistSelect.innerHTML = '<option value="">Any Available Specialist (Auto-Assign)</option>' +
+              qualifiedStaff.map(st => `<option value="${st._id}">${escapeHtml(st.name)} (${st.roleTitle || 'Stylist'})</option>`).join('');
+          }
+        } catch (e) {
+          const allStaff = currentSalon.staff || [];
+          stylistSelect.innerHTML = '<option value="">Any Available Specialist (Auto-Assign)</option>' +
+            allStaff.map(st => `<option value="${st._id}">${escapeHtml(st.name)}</option>`).join('');
+        }
+
+        modal.style.display = 'flex';
+
+        // Automatically load available slots for selected date
+        await loadAvailableSlots();
+      }
+
+      function closeBookingModal() {
+        document.getElementById('booking-modal-backdrop').style.display = 'none';
+        const form = document.getElementById('appointment-form');
+        if (form) form.reset();
+        const nameInput = document.getElementById('book-cust-name');
+        const phoneInput = document.getElementById('book-cust-phone');
+        if (nameInput) nameInput.value = '';
+        if (phoneInput) phoneInput.value = '';
+        localStorage.removeItem('queueless_customer_name');
+        localStorage.removeItem('queueless_customer_phone');
+      }
+
+      async function handleDateOrStylistChange() {
+        await loadAvailableSlots();
+      }
+
+      /**
+       * Fetch Real-Time Available Slots from Backend
+       */
+      async function loadAvailableSlots() {
+        if (!currentBookingService || !currentSalon) return;
+
+        const date = document.getElementById('book-date').value;
+        const staffId = document.getElementById('book-stylist').value;
+        const serviceId = currentBookingService.serviceId;
+
+        const slotsContainer = document.getElementById('slots-container');
+        const slotsLoading = document.getElementById('slots-loading');
+        const slotsNotice = document.getElementById('slots-notice');
+        const slotsCountBadge = document.getElementById('slots-count-badge');
+        const submitBtn = document.getElementById('modal-submit-btn');
+
+        slotsContainer.innerHTML = '';
+        slotsNotice.style.display = 'none';
+        slotsLoading.style.display = 'block';
+        slotsCountBadge.innerText = '';
+        selectedSlotTime = null;
+        document.getElementById('book-time').value = '';
+
+        try {
+          const staffQuery = staffId ? `&staffId=${staffId}` : '';
+          const res = await window.queuelessApi.get(`/salons/${currentSalon._id}/availability?serviceId=${serviceId}&date=${date}${staffQuery}`);
+          const data = res.data;
+
+          slotsLoading.style.display = 'none';
+
+          if (data.isHoliday) {
+            slotsNotice.innerText = `🏖️ ${data.message || 'Salon is closed on this day (Weekly Holiday).'}`;
+            slotsNotice.style.display = 'block';
+            return;
+          }
+
+          if (!data.availableSlots || data.availableSlots.length === 0) {
+            slotsNotice.innerText = '⚠️ No available slots remaining on this date. Please select another date or stylist.';
+            slotsNotice.style.display = 'block';
+            return;
+          }
+
+          slotsCountBadge.innerText = `${data.availableSlots.length} slots available`;
+
+          function formatTimeDisplay(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            if (parts.length < 2) return timeStr;
+            const h = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            if (isNaN(h) || isNaN(m)) return timeStr;
+            const period = h >= 12 ? 'PM' : 'AM';
+            const displayHour = h % 12 === 0 ? 12 : h % 12;
+            return `${displayHour}:${String(m).padStart(2, '0')} ${period}`;
+          }
+
+          // Render slot chips
+          slotsContainer.innerHTML = data.availableSlots.map(slot => {
+            const staffLabel = slot.availableStaffCount > 1 
+              ? `${slot.availableStaffCount} stylists` 
+              : (slot.availableStaff[0] ? slot.availableStaff[0].name.split(' ')[0] : 'Available');
+
+            return `
+              <button type="button" class="slot-chip" data-time="${slot.time}" onclick="selectSlot('${slot.time}', this)">
+                <span>${formatTimeDisplay(slot.time)}</span>
+                <span class="slot-badge-stylist">(${staffLabel})</span>
+              </button>
+            `;
+          }).join('');
+
+        } catch (err) {
+          slotsLoading.style.display = 'none';
+          slotsNotice.innerText = err.message || 'Failed to check available time slots.';
+          slotsNotice.style.display = 'block';
+        }
+      }
+
+      function selectSlot(timeStr, btnEl) {
+        selectedSlotTime = timeStr;
+        document.getElementById('book-time').value = timeStr;
+
+        document.querySelectorAll('.slot-chip').forEach(c => c.classList.remove('selected'));
+        if (btnEl) btnEl.classList.add('selected');
+
+        const alertBox = document.getElementById('modal-alert');
+        alertBox.style.display = 'none';
+      }
+
+      /**
+       * Handle Appointment Form Submission (POST /api/appointments)
+       * Frictionless Guest Booking: No login required!
+       */
+      async function handleAppointmentSubmit(e) {
+        e.preventDefault();
+        const alertBox = document.getElementById('modal-alert');
+        const submitBtn = document.getElementById('modal-submit-btn');
+
+        alertBox.style.display = 'none';
+
+        const name = document.getElementById('book-cust-name').value.trim();
+        const phone = document.getElementById('book-cust-phone').value.trim();
+
+        if (!name) {
+          alertBox.className = 'alert alert-error';
+          alertBox.innerText = 'Please enter your name.';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+        if (cleanPhone.length !== 10) {
+          alertBox.className = 'alert alert-error';
+          alertBox.innerText = 'Please enter a valid 10-digit mobile number.';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        const serviceId = document.getElementById('book-service-id').value;
+        const staffId = document.getElementById('book-stylist').value || undefined;
+        const appointmentDate = document.getElementById('book-date').value;
+        const time = document.getElementById('book-time').value || selectedSlotTime;
+        const notes = document.getElementById('book-notes').value.trim();
+
+        if (!time) {
+          alertBox.className = 'alert alert-error';
+          alertBox.innerText = 'Please click to select an available time slot above.';
+          alertBox.style.display = 'block';
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Reserving Appointment Slot...';
+
+        try {
+          // Do NOT persist details - refresh input on every booking
+          localStorage.removeItem('queueless_customer_name');
+          localStorage.removeItem('queueless_customer_phone');
+
+          const payload = {
+            salonId: currentSalon._id,
+            serviceId,
+            staffId,
+            appointmentDate,
+            time,
+            notes,
+            name,
+            phone: cleanPhone
+          };
+
+          const res = await window.queuelessApi.post('/appointments', payload);
+          const appt = res.data;
+
+          // Render Confirmation View
+          document.getElementById('booking-form-view').style.display = 'none';
+          document.getElementById('booking-confirmation-view').style.display = 'block';
+
+          document.getElementById('conf-token-number').innerText = appt.tokenNumber || 'Q-101';
+          document.getElementById('conf-booking-ref').innerText = `Ref: ${appt.bookingReference || appt._id}`;
+          document.getElementById('conf-salon-name').innerText = appt.salonId?.salonName || currentSalon.salonName;
+          document.getElementById('conf-service-name').innerText = appt.serviceId?.serviceName || currentBookingService.serviceName;
+          document.getElementById('conf-stylist-name').innerText = appt.staffId?.name || 'Assigned Stylist';
+          document.getElementById('conf-date-time').innerText = `${appt.appointmentDate} at ${time}`;
+          document.getElementById('conf-price').innerText = `₹${appt.serviceId?.price || currentBookingService.price}`;
+
+          // Populate SMS confirmation & WhatsApp share
+          const confSmsPhone = document.getElementById('conf-sms-phone');
+          const confSmsMsg = document.getElementById('conf-sms-msg');
+          const confWhatsappBtn = document.getElementById('conf-whatsapp-btn');
+          const smsText = (res.smsConfirmation && res.smsConfirmation.message)
+            ? res.smsConfirmation.message
+            : `QueueLess: Hi ${name}, your appointment at ${currentSalon.salonName} for "${appt.serviceId?.serviceName || currentBookingService.serviceName}" on ${appt.appointmentDate} at ${time} is CONFIRMED! Your Queue Token is #${appt.tokenNumber || 'Q-101'}.`;
+
+          if (confSmsPhone) confSmsPhone.innerText = `+91 ${cleanPhone}`;
+          if (confSmsMsg) confSmsMsg.innerText = smsText;
+          if (confWhatsappBtn) confWhatsappBtn.href = `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encodeURIComponent(smsText)}`;
+
+          latestBookedToken = appt.tokenNumber;
+
+          // Auto check-in to live queue
+          try {
+            await window.queuelessApi.post(`/queue/check-in/${appt._id}`);
+          } catch (checkinErr) {
+            console.log('Check-in note:', checkinErr.message);
+          }
+
+        } catch (err) {
+          alertBox.className = 'alert alert-error';
+          alertBox.innerText = err.message || 'Failed to complete appointment booking.';
+          alertBox.style.display = 'block';
+
+          // Refresh slots if slot collision occurred
+          if (err.status === 409) {
+            await loadAvailableSlots();
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Confirm Appointment Reservation';
+        }
+      }
+
+      function switchToMyBookings() {
+        closeBookingModal();
+        openMyBookingsModal();
+      }
+
+      /**
+       * My Bookings Modal Logic with Guest Phone Lookup Support
+       */
+      async function openMyBookingsModal(e) {
+        if (e) e.preventDefault();
+
+        const modal = document.getElementById('my-bookings-modal-backdrop');
+        const loading = document.getElementById('my-bookings-loading');
+        const content = document.getElementById('my-bookings-content');
+        const phoneInput = document.getElementById('salon-lookup-phone');
+
+        modal.style.display = 'flex';
+
+        const token = window.queuelessApi.getToken();
+        if (phoneInput) {
+          phoneInput.value = '';
+          phoneInput.setAttribute('autocomplete', 'off');
+        }
+
+        if (token) {
+          loading.style.display = 'block';
+          content.style.display = 'none';
+          try {
+            const res = await window.queuelessApi.get('/appointments/mine');
+            const { upcoming = [], past = [] } = res.data || {};
+            loading.style.display = 'none';
+            content.style.display = 'block';
+            renderBookingsList('upcoming-bookings-list', upcoming, true);
+            renderBookingsList('past-bookings-list', past, false);
+            return;
+          } catch (err) {
+            console.warn('Mine API error:', err);
+          }
+        }
+
+        if (savedPhone) {
+          loading.style.display = 'block';
+          content.style.display = 'none';
+          try {
+            const res = await window.queuelessApi.get(`/appointments/lookup?phone=${encodeURIComponent(savedPhone)}`);
+            const { upcoming = [], past = [] } = res.data || {};
+            loading.style.display = 'none';
+            content.style.display = 'block';
+            renderBookingsList('upcoming-bookings-list', upcoming, true);
+            renderBookingsList('past-bookings-list', past, false);
+            return;
+          } catch (err) {
+            console.warn('Lookup error:', err);
+          }
+        }
+
+        loading.style.display = 'none';
+        content.style.display = 'block';
+        document.getElementById('upcoming-bookings-list').innerHTML = '<p style="color:var(--text-muted);font-size:0.88rem;padding:6px 0;">Enter your 10-digit mobile number above to find your booked appointments.</p>';
+        document.getElementById('past-bookings-list').innerHTML = '';
+      }
+
+      async function handleSalonLookupPhone(e) {
+        e.preventDefault();
+        const phoneInput = document.getElementById('salon-lookup-phone');
+        const loading = document.getElementById('my-bookings-loading');
+        const content = document.getElementById('my-bookings-content');
+        const rawPhone = phoneInput.value.trim();
+        const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10);
+
+        if (cleanPhone.length !== 10) {
+          alert('Please enter a valid 10-digit mobile number.');
+          return;
+        }
+
+        localStorage.setItem('queueless_customer_phone', cleanPhone);
+        loading.style.display = 'block';
+        content.style.display = 'none';
+
+        try {
+          const res = await window.queuelessApi.get(`/appointments/lookup?phone=${encodeURIComponent(cleanPhone)}`);
+          const { upcoming = [], past = [] } = res.data || {};
+          loading.style.display = 'none';
+          content.style.display = 'block';
+          renderBookingsList('upcoming-bookings-list', upcoming, true);
+          renderBookingsList('past-bookings-list', past, false);
+        } catch (err) {
+          loading.innerHTML = `<p style="color:var(--color-error);">${err.message || 'Failed to search appointments.'}</p>`;
+        }
+      }
+
+      function closeMyBookingsModal() {
+        document.getElementById('my-bookings-modal-backdrop').style.display = 'none';
+      }
+
+      function renderBookingsList(containerId, list, isUpcoming) {
+        const container = document.getElementById(containerId);
+        if (!list || list.length === 0) {
+          container.innerHTML = `<p style="color:var(--text-muted);font-size:0.88rem;padding:6px 0;">No ${isUpcoming ? 'upcoming' : 'past'} appointments found.</p>`;
+          return;
+        }
+
+        container.innerHTML = list.map(item => {
+          const statusClass = `status-${item.status}`;
+          const canCancel = isUpcoming && ['scheduled', 'confirmed'].includes(item.status);
+
+          return `
+            <div class="booking-history-item">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                  <strong style="color:var(--text-white);font-size:1.05rem;">${escapeHtml(item.serviceId?.serviceName || 'Service')}</strong>
+                  <span class="booking-status-tag ${statusClass}">${item.status}</span>
+                </div>
+                <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:2px;">
+                  📍 ${escapeHtml(item.salonId?.salonName || 'Salon')} • Stylist: <strong style="color:var(--text-primary);">${escapeHtml(item.staffId?.name || 'Assigned Stylist')}</strong>
+                </div>
+                <div style="font-size:0.85rem;color:var(--text-muted);">
+                  🗓️ ${item.appointmentDate} at ${item.time || ''} • Token: <strong style="color:var(--accent-amber);">#${item.tokenNumber}</strong> • Price: ₹${item.serviceId?.price || '—'}
+                </div>
+              </div>
+
+              ${canCancel ? `
+                <div>
+                  <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.82rem;color:var(--color-error);border-color:rgba(239,68,68,0.3);" onclick="handleCancelBooking('${item._id}')">
+                    Cancel Slot
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function handleCancelBooking(appointmentId) {
+        if (!confirm('Are you sure you want to cancel this appointment slot?')) return;
+
+        try {
+          await window.queuelessApi.patch(`/appointments/${appointmentId}/cancel`);
+          alert('Appointment cancelled successfully.');
+          openMyBookingsModal();
+        } catch (err) {
+          alert(err.message || 'Failed to cancel appointment.');
+        }
+      }
+
+      /**
+       * Real-Time Live Queue Customer Tracker
+       */
+      function trackCurrentToken() {
+        closeBookingModal();
+        openLiveQueueTracker(latestBookedToken);
+      }
+
+      async function openLiveQueueTracker(tokenNumber = null) {
+        const modal = document.getElementById('live-queue-tracker-modal');
+        const loading = document.getElementById('tracker-loading');
+        const content = document.getElementById('tracker-content');
+
+        modal.style.display = 'flex';
+        loading.style.display = 'block';
+        content.style.display = 'none';
+
+        let targetToken = tokenNumber || latestBookedToken;
+
+        // If no token passed, check active queue for logged-in user
+        if (!targetToken && window.queuelessApi.getToken()) {
+          try {
+            const activeRes = await window.queuelessApi.get('/queue/my-active');
+            if (activeRes.data && activeRes.data.tokenNumber) {
+              targetToken = activeRes.data.tokenNumber;
+              latestBookedToken = targetToken;
+            }
+          } catch (e) {
+            console.log('No active queue entry found for user');
+          }
+        }
+
+        if (!targetToken) {
+          const promptedToken = prompt('Please enter your Queue Token Number (e.g. Q-101):');
+          if (!promptedToken) {
+            closeLiveQueueTracker();
+            return;
+          }
+          targetToken = promptedToken.trim().toUpperCase();
+        }
+
+        try {
+          const res = await window.queuelessApi.get(`/queue/status/${targetToken}`);
+          const entry = res.data;
+
+          loading.style.display = 'none';
+          content.style.display = 'block';
+
+          updateTrackerUI(entry);
+
+          // Connect to Real-time Socket.IO and listen for updates
+          initCustomerSocket(targetToken);
+
+        } catch (err) {
+          loading.innerHTML = `
+            <div style="color:#9b1c1c;margin-bottom:12px;">⚠️ ${err.message || 'Could not find active queue record.'}</div>
+            <button class="btn btn-primary" onclick="closeLiveQueueTracker()">Close</button>
+          `;
+        }
+      }
+
+      function updateTrackerUI(entry) {
+        document.getElementById('tracker-token').innerText = `#${escapeHtml(entry.tokenNumber)}`;
+        document.getElementById('tracker-customer-name').innerText = escapeHtml(entry.customerName || 'Valued Customer');
+        document.getElementById('tracker-service-name').innerText = escapeHtml(entry.serviceName || 'Grooming Service');
+        document.getElementById('tracker-staff-name').innerText = escapeHtml(entry.staffName || 'Specialist');
+
+        const statusBox = document.getElementById('tracker-status-box');
+        const status = entry.queueStatus || 'waiting';
+
+        if (status === 'waiting') {
+          statusBox.style.background = 'rgba(245, 158, 11, 0.15)';
+          statusBox.style.color = '#fde047';
+          statusBox.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+          statusBox.innerHTML = `⏳ In Line — Position #${entry.position || 1}`;
+          document.getElementById('tracker-position').innerText = `#${entry.position || 1}`;
+          document.getElementById('tracker-ahead').innerText = `${Math.max(0, (entry.position || 1) - 1)} ahead of you`;
+          document.getElementById('tracker-wait').innerText = `~${entry.estimatedWaitMinutes || 0}m`;
+        } else if (status === 'called') {
+          statusBox.style.background = 'rgba(16, 185, 129, 0.2)';
+          statusBox.style.color = '#6ee7b7';
+          statusBox.style.borderColor = '#10b981';
+          statusBox.innerHTML = `📢 YOUR TURN! Please step up to the chair!`;
+          document.getElementById('tracker-position').innerText = `NOW!`;
+          document.getElementById('tracker-ahead').innerText = `0 ahead of you`;
+          document.getElementById('tracker-wait').innerText = `0 min`;
+        } else if (status === 'in-progress') {
+          statusBox.style.background = 'rgba(236, 72, 153, 0.2)';
+          statusBox.style.color = '#f472b6';
+          statusBox.style.borderColor = '#ec4899';
+          statusBox.innerHTML = `✂️ Service In Progress`;
+          document.getElementById('tracker-position').innerText = `Active`;
+          document.getElementById('tracker-ahead').innerText = `Session in chair`;
+          document.getElementById('tracker-wait').innerText = `In chair`;
+        } else if (status === 'completed') {
+          statusBox.style.background = 'rgba(16, 185, 129, 0.25)';
+          statusBox.style.color = '#34d399';
+          statusBox.style.borderColor = '#34d399';
+          statusBox.innerHTML = `✅ Service Completed! Thank you for visiting.`;
+          document.getElementById('tracker-position').innerText = `Done`;
+          document.getElementById('tracker-ahead').innerText = `Finished`;
+          document.getElementById('tracker-wait').innerText = `0 min`;
+        } else {
+          statusBox.style.background = 'rgba(239, 68, 68, 0.2)';
+          statusBox.style.color = '#fca5a5';
+          statusBox.style.borderColor = '#ef4444';
+          statusBox.innerHTML = `Notice: Status is ${status.toUpperCase()}`;
+        }
+      }
+
+      function initCustomerSocket(tokenNumber) {
+        if (typeof io === 'undefined') return;
+
+        if (!customerSocket) {
+          const authToken = window.queuelessApi.getToken();
+          customerSocket = io({
+            auth: { token: authToken },
+            transports: ['websocket', 'polling']
+          });
+        }
+
+        // Join personal token room
+        customerSocket.emit('join:token', tokenNumber, (ack) => {
+          console.log(`[Customer Socket] Joined token:${tokenNumber} room:`, ack);
+        });
+
+        // Listen for real-time customer updates
+        customerSocket.off('queue:customer_update');
+        customerSocket.on('queue:customer_update', (updateData) => {
+          console.log('[Customer Socket] Received real-time update:', updateData);
+          if (updateData && updateData.tokenNumber === tokenNumber) {
+            updateTrackerUI(updateData);
+          }
+        });
+      }
+
+      function closeLiveQueueTracker() {
+        document.getElementById('live-queue-tracker-modal').style.display = 'none';
+      }
+
+      function showErrorState(msg) {
+        document.getElementById('page-loading-state').style.display = 'none';
+        document.getElementById('page-error-message').innerText = msg;
+        document.getElementById('page-error-state').style.display = 'block';
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+    </script>
+  </body>
+</html>

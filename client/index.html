@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QueueLess — Smart Salon Discovery, Services &amp; Real-Time Queue</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- ===== Top Announcement Ribbon (ChaiCode Style) ===== -->
+    <div class="announcement-bar" id="top-announcement-bar">
+      <span>⚡ <strong>Real-Time Queue Active:</strong> Zero waiting time • Discover verified nearby salons within 1–2 KM.</span>
+      <a href="#step-1-section">Explore nearby salons ↗</a>
+      <span style="margin-left:auto;cursor:pointer;opacity:0.6;padding:0 5px;" onclick="document.getElementById('top-announcement-bar').style.display='none'" title="Dismiss">✕</span>
+    </div>
+
+    <!-- ===== Header / Navbar (ChaiCode Style) ===== -->
+    <header class="navbar">
+      <div class="container">
+        <div class="brand-wrapper">
+          <div class="brand-logo-icon">☕</div>
+          <a href="#home" class="brand">Queue<span>Less</span></a>
+        </div>
+
+        <nav class="nav-links">
+          <a href="#step-1-section" class="active">Nearby Salons</a>
+          <a href="#step-2-section">Services</a>
+          <a href="#step-3-section">Stylists</a>
+          <a href="#step-4-section">Reserve Slot</a>
+          <a href="#my-appointments">My Bookings</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="backend-status-pill">
+            <span class="spinner" style="width:7px;height:7px;border-width:1.5px;"></span> Checking API...
+          </div>
+          <div id="nav-auth-widget">
+            <a href="auth.html" class="btn btn-primary btn-sm" title="Salon Owner & Admin Portal">🏢 Salon Partner Portal ↗</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== Main Container ===== -->
+    <main class="container" id="home">
+
+      <!-- ===== Hero Greeting Section (ChaiCode Screenshot 1 Style) ===== -->
+      <section class="hero-greeting">
+        <div class="hero-greeting-content">
+          <div class="hero-title-group">
+            <h1 id="hero-greeting-heading">Good afternoon, Rakshit Chauhan</h1>
+            <p>Pick up where you left off: discover nearby salons, choose your service and stylist, and step in right on time.</p>
+          </div>
+          <div class="hero-right-cta">
+            <span class="preview-badge">Live GPS discovery: within 1–2 KM</span>
+            <a href="#step-1-section" class="btn btn-primary">Book an appointment ↗</a>
+          </div>
+        </div>
+
+        <!-- Overview Two-Column Cards (Exact ChaiCode Screenshot 1 Layout) -->
+        <div class="hero-cards-grid">
+          <!-- Card 1: Active Booking / Live Queue Status -->
+          <div class="dash-panel-card">
+            <div class="dash-card-header">
+              <span class="tag" style="background:rgba(245,158,11,0.12);color:var(--accent-amber);border-color:rgba(245,158,11,0.25);">Live Queue Flow</span>
+              <span class="tag">Self-paced</span>
+            </div>
+            <h3 style="font-size:1.35rem;margin-bottom:6px;" id="hero-flow-step-title">Step 1: Discover Nearby Salons</h3>
+            <p style="font-size:0.86rem;margin-bottom:14px;" id="hero-flow-step-desc">GPS location active. Select a verified salon within 1 KM or 2 KM to proceed.</p>
+            
+            <!-- Progress Bar -->
+            <div style="background:rgba(255,255,255,0.06);height:6px;border-radius:3px;overflow:hidden;margin-bottom:18px;">
+              <div id="hero-progress-fill" style="background:linear-gradient(90deg, var(--accent-amber), #ea580c);height:100%;width:25%;transition:width 0.3s ease;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <a href="#step-1-section" class="btn btn-primary" id="hero-action-btn">Select salon ↗</a>
+              <span style="font-size:0.8rem;color:var(--text-muted);" id="hero-last-active-note">Live queue sync enabled</span>
+            </div>
+          </div>
+
+          <!-- Card 2: This Week / Live Metrics & Day Dots -->
+          <div class="dash-panel-card">
+            <div class="dash-card-header">
+              <span class="dash-card-title">⚡ This week</span>
+              <a href="#my-appointments" class="dash-card-link">View my bookings ↗</a>
+            </div>
+
+            <div class="stats-grid-row">
+              <div class="stat-item-box">
+                <span class="stat-item-label">📍 Salons nearby</span>
+                <span class="stat-item-val" id="stat-salons-count">4+</span>
+              </div>
+              <div class="stat-item-box">
+                <span class="stat-item-label">✂️ Stylists on duty</span>
+                <span class="stat-item-val" id="stat-stylists-count">12+</span>
+              </div>
+              <div class="stat-item-box">
+                <span class="stat-item-label">⏱️ Avg wait time</span>
+                <span class="stat-item-val" style="color:var(--color-success);">0 min</span>
+              </div>
+              <div class="stat-item-box">
+                <span class="stat-item-label">⏳ Time saved</span>
+                <span class="stat-item-val" style="color:var(--accent-amber);">45 min</span>
+              </div>
+            </div>
+
+            <!-- Day Dots Row (M T W T F S S) -->
+            <div class="day-dots-row">
+              <div class="day-dot-item"><span>M</span><div class="day-dot-circle" id="day-dot-1"></div></div>
+              <div class="day-dot-item"><span>T</span><div class="day-dot-circle" id="day-dot-2"></div></div>
+              <div class="day-dot-item"><span>W</span><div class="day-dot-circle" id="day-dot-3"></div></div>
+              <div class="day-dot-item"><span>T</span><div class="day-dot-circle" id="day-dot-4"></div></div>
+              <div class="day-dot-item"><span>F</span><div class="day-dot-circle" id="day-dot-5"></div></div>
+              <div class="day-dot-item"><span>S</span><div class="day-dot-circle" id="day-dot-6"></div></div>
+              <div class="day-dot-item"><span>S</span><div class="day-dot-circle" id="day-dot-0"></div></div>
+              <div style="margin-left:auto;font-size:0.8rem;color:var(--accent-amber);font-weight:600;">
+                🔥 100% On-Time Salons
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4-Step Interactive Stepper Bar ===== -->
+      <nav class="journey-stepper" aria-label="Booking flow progress">
+        <div class="step-item active" id="stepper-item-1" onclick="window.queuelessApp.navigateToStep(1)" style="cursor:pointer;">
+          <div class="step-badge" id="step-badge-1">1</div>
+          <span class="step-label">Nearby Salons</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item" id="stepper-item-2" onclick="window.queuelessApp.navigateToStep(2)" style="cursor:pointer;">
+          <div class="step-badge" id="step-badge-2">2</div>
+          <span class="step-label">Choose Service</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item" id="stepper-item-3" onclick="window.queuelessApp.navigateToStep(3)" style="cursor:pointer;">
+          <div class="step-badge" id="step-badge-3">3</div>
+          <span class="step-label">Select Stylist</span>
+        </div>
+        <div class="step-divider"></div>
+        <div class="step-item" id="stepper-item-4" onclick="window.queuelessApp.navigateToStep(4)" style="cursor:pointer;">
+          <div class="step-badge" id="step-badge-4">4</div>
+          <span class="step-label">Reserve Slot</span>
+        </div>
+      </nav>
+
+      <!-- ===== Active Selection Recap Bar ===== -->
+      <div class="selection-recap-bar" id="selection-recap-bar">
+        <div class="recap-item">
+          <span class="recap-label">1. Salon:</span>
+          <span class="recap-value empty" id="recap-salon-text">Not selected</span>
+          <button class="btn btn-ghost btn-sm" id="recap-change-salon-btn" style="display:none;padding:2px 8px;font-size:0.75rem;" onclick="window.queuelessApp.navigateToStep(1)">Change ↺</button>
+        </div>
+        <div class="recap-item">
+          <span class="recap-label">2. Service:</span>
+          <span class="recap-value empty" id="recap-service-text">Not selected</span>
+          <button class="btn btn-ghost btn-sm" id="recap-change-service-btn" style="display:none;padding:2px 8px;font-size:0.75rem;" onclick="window.queuelessApp.navigateToStep(2)">Change ↺</button>
+        </div>
+        <div class="recap-item">
+          <span class="recap-label">3. Stylist:</span>
+          <span class="recap-value empty" id="recap-stylist-text">Not selected</span>
+          <button class="btn btn-ghost btn-sm" id="recap-change-stylist-btn" style="display:none;padding:2px 8px;font-size:0.75rem;" onclick="window.queuelessApp.navigateToStep(3)">Change ↺</button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- STEP 1: NEARBY SALONS DISCOVERY (Shown very first!)               -->
+      <!-- ================================================================= -->
+      <section class="booking-step-section" id="step-1-section">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
+          <div>
+            <span class="tag" style="background:rgba(245,158,11,0.12);color:var(--accent-amber);border-color:rgba(245,158,11,0.25);margin-bottom:6px;">Step 1 of 4</span>
+            <h2>Nearby Salons Within 1–2 KM</h2>
+            <p>Find registered salons near your device location. Pick your preferred salon to browse its service menu.</p>
+          </div>
+          <div>
+            <span id="nearby-count-badge" class="tag" style="font-size:0.85rem;padding:6px 12px;">Scanning...</span>
+          </div>
+        </div>
+
+        <!-- Location Controls & Radius Filter Pills (ChaiCode Screenshot 2 Style) -->
+        <div style="background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:20px;margin-bottom:25px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:16px;">
+            <!-- GPS Controls -->
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button id="detect-location-btn" class="btn btn-primary btn-sm">
+                📍 Detect My Location
+              </button>
+              <button id="refresh-location-btn" class="btn btn-ghost btn-sm" title="Refresh GPS">
+                🔄
+              </button>
+              <span id="location-status-text" style="font-size:0.84rem;color:var(--text-secondary);font-weight:500;">
+                Click to detect GPS coordinates
+              </span>
+            </div>
+
+            <!-- Radius Filter Pills (ChaiCode Style) -->
+            <div class="filter-pills-wrap" style="margin:0;">
+              <span style="font-size:0.82rem;font-weight:600;color:var(--text-muted);margin-right:4px;">Radius:</span>
+              <!-- <button type="button" class="filter-pill" id="radius-all-btn" onclick="window.queuelessDiscovery.setRadius(25)">
+                All Nearby <span class="pill-count">25KM</span>
+              </button> -->
+              <button type="button" class="filter-pill" id="radius-1km-btn" onclick="window.queuelessDiscovery.setRadius(1)">
+                Within 1 KM <span class="pill-count">1KM</span>
+              </button>
+              <button type="button" class="filter-pill active" id="radius-2km-btn" onclick="window.queuelessDiscovery.setRadius(2)">
+                Within 2 KM <span class="pill-count">2KM</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fallback Area Selector & Manual Coordinates Toggle -->
+          <div style="border-top:1px solid var(--border-subtle);padding-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="flex:1;min-width:240px;max-width:380px;">
+              <select id="preset-location-select" class="field" style="margin-bottom:0;padding:8px 12px;font-size:0.86rem;">
+                <option value="">-- Or choose a sample location --</option>
+              </select>
+            </div>
+            <div>
+              <button id="manual-toggle-btn" class="btn btn-ghost btn-sm">
+                ✏️ Enter Coordinates Manually
+              </button>
+            </div>
+          </div>
+
+          <!-- Manual Coordinates Form (Hidden by default) -->
+          <form id="manual-coords-form" style="display:none;margin-top:14px;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+            <div style="flex:1;min-width:140px;">
+              <label style="font-size:0.78rem;display:block;color:var(--text-muted);margin-bottom:4px;">Latitude</label>
+              <input type="number" step="any" id="manual-lat" placeholder="e.g. 28.7525" required style="padding:8px 12px;font-size:0.88rem;" />
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label style="font-size:0.78rem;display:block;color:var(--text-muted);margin-bottom:4px;">Longitude</label>
+              <input type="number" step="any" id="manual-lng" placeholder="e.g. 77.5020" required style="padding:8px 12px;font-size:0.88rem;" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="height:38px;">Apply Coordinates</button>
+          </form>
+        </div>
+
+        <!-- Discovery Error Banner -->
+        <div id="discovery-error-banner" class="alert alert-error" style="display:none;"></div>
+
+        <!-- Dynamic Nearby Salons Grid -->
+        <div class="card-grid" id="nearby-salons-grid">
+          <!-- Populated dynamically via discovery.js -->
+        </div>
+
+        <!-- Discovery Empty State Container -->
+        <div id="discovery-empty-state" style="display:none;text-align:center;padding:50px 20px;max-width:600px;margin:20px auto;background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);">
+          <div style="font-size:2.5rem;margin-bottom:10px;">🔍</div>
+          <h3 id="empty-state-message" style="margin-bottom:10px;color:var(--text-white);">No salons found within this radius</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:18px;">Try expanding search radius to 2 KM or choose a demo locality.</p>
+          <div id="empty-state-action"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STEP 2: SALON SERVICE CATALOGUE                                  -->
+      <!-- ================================================================= -->
+      <section class="booking-step-section" id="step-2-section">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
+          <div>
+            <span class="tag" style="background:rgba(245,158,11,0.12);color:var(--accent-amber);border-color:rgba(245,158,11,0.25);margin-bottom:6px;">Step 2 of 4</span>
+            <h2 id="step-2-heading">Services Menu</h2>
+            <p id="step-2-subheading">Select a service to see specialists qualified for that specific treatment.</p>
+          </div>
+          <div id="selected-salon-pill-badge"></div>
+        </div>
+
+        <!-- Locked Placeholder Box (If salon not chosen yet) -->
+        <div class="step-locked-box" id="step-2-locked-box">
+          <div style="font-size:2.5rem;margin-bottom:10px;">💈</div>
+          <h3>Please Select a Salon First</h3>
+          <p>Choose any registered salon from Step 1 above to load its real-time MongoDB service catalog and pricing.</p>
+          <a href="#step-1-section" class="btn btn-primary" onclick="window.queuelessApp.navigateToStep(1)">Browse Nearby Salons ➜</a>
+        </div>
+
+        <!-- Unlocked Services Catalog Area -->
+        <div id="step-2-unlocked-area" style="display:none;">
+          <!-- Category Filter Pills (ChaiCode Screenshot 2 Style) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:20px;">
+            <div class="filter-pills-wrap" id="service-category-pills" style="margin:0;">
+              <button class="filter-pill active" data-cat="all" onclick="window.queuelessApp.filterServicesCategory('all')">
+                All <span class="pill-count" id="cat-count-all">0</span>
+              </button>
+              <button class="filter-pill" data-cat="hair" onclick="window.queuelessApp.filterServicesCategory('hair')">
+                Hair <span class="pill-count" id="cat-count-hair">0</span>
+              </button>
+              <button class="filter-pill" data-cat="beard" onclick="window.queuelessApp.filterServicesCategory('beard')">
+                Beard <span class="pill-count" id="cat-count-beard">0</span>
+              </button>
+              <button class="filter-pill" data-cat="skin" onclick="window.queuelessApp.filterServicesCategory('skin')">
+                Skin &amp; Facial <span class="pill-count" id="cat-count-skin">0</span>
+              </button>
+              <button class="filter-pill" data-cat="spa" onclick="window.queuelessApp.filterServicesCategory('spa')">
+                Spa &amp; Massage <span class="pill-count" id="cat-count-spa">0</span>
+              </button>
+              <button class="filter-pill" data-cat="nails" onclick="window.queuelessApp.filterServicesCategory('nails')">
+                Nails <span class="pill-count" id="cat-count-nails">0</span>
+              </button>
+              <button class="filter-pill" data-cat="makeup" onclick="window.queuelessApp.filterServicesCategory('makeup')">
+                Makeup <span class="pill-count" id="cat-count-makeup">0</span>
+              </button>
+            </div>
+
+            <div style="flex:1;min-width:200px;max-width:280px;">
+              <input type="text" id="service-search-input" placeholder="🔍 Search service name..." style="padding:8px 14px;font-size:0.86rem;border-radius:var(--radius-pill);" oninput="window.queuelessApp.handleServiceSearch(this.value)" />
+            </div>
+          </div>
+
+          <!-- Services Grid -->
+          <div class="card-grid" id="salon-services-grid">
+            <!-- Dynamically populated via main.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STEP 3: STYLISTS QUALIFIED FOR SELECTED SERVICE                   -->
+      <!-- ================================================================= -->
+      <section class="booking-step-section" id="step-3-section">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
+          <div>
+            <span class="tag" style="background:rgba(245,158,11,0.12);color:var(--accent-amber);border-color:rgba(245,158,11,0.25);margin-bottom:6px;">Step 3 of 4</span>
+            <h2 id="step-3-heading">Available Stylists &amp; Specialists</h2>
+            <p id="step-3-subheading">Choose a certified specialist qualified for your selected treatment or select auto-assign.</p>
+          </div>
+          <div id="selected-service-pill-badge"></div>
+        </div>
+
+        <!-- Locked Placeholder Box (If service not chosen yet) -->
+        <div class="step-locked-box" id="step-3-locked-box">
+          <div style="font-size:2.5rem;margin-bottom:10px;">✂️</div>
+          <h3>Please Select a Service First</h3>
+          <p>Once you pick a service in Step 2, we will filter and present only the stylists qualified to perform it.</p>
+          <a href="#step-2-section" class="btn btn-primary" onclick="window.queuelessApp.navigateToStep(2)">Choose Service ➜</a>
+        </div>
+
+        <!-- Unlocked Stylists Grid -->
+        <div id="step-3-unlocked-area" style="display:none;">
+          <div class="card-grid" id="service-stylists-grid">
+            <!-- Dynamically populated via main.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STEP 4: RESERVE SLOT & REAL-TIME QUEUE TOKEN                      -->
+      <!-- ================================================================= -->
+      <section class="booking-step-section" id="step-4-section">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
+          <div>
+            <span class="tag" style="background:rgba(245,158,11,0.12);color:var(--accent-amber);border-color:rgba(245,158,11,0.25);margin-bottom:6px;">Step 4 of 4</span>
+            <h2>Confirm Appointment &amp; Digital Queue Token</h2>
+            <p>Pick an available time slot and confirm your booking. An instant digital token will be generated.</p>
+          </div>
+        </div>
+
+        <!-- Locked Placeholder Box (If stylist not chosen yet) -->
+        <div class="step-locked-box" id="step-4-locked-box">
+          <div style="font-size:2.5rem;margin-bottom:10px;">📅</div>
+          <h3>Complete Steps 1–3 Above</h3>
+          <p>Select your salon, desired service, and preferred specialist to view live slot availability.</p>
+        </div>
+
+        <!-- Unlocked Booking Form Container -->
+        <div id="step-4-unlocked-area" style="display:none;max-width:720px;margin:0 auto;">
+          <!-- Live Summary Card -->
+          <div style="background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:22px;margin-bottom:25px;">
+            <h3 style="font-size:1.1rem;margin-bottom:12px;color:var(--text-white);display:flex;align-items:center;gap:8px;">
+              <span>📋</span> Booking Summary
+            </h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px;">
+              <div style="background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Salon</div>
+                <div style="font-size:0.95rem;font-weight:700;color:var(--text-white);" id="confirm-salon-name">-</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Service &amp; Price</div>
+                <div style="font-size:0.95rem;font-weight:700;color:var(--accent-amber);" id="confirm-service-name">-</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Specialist</div>
+                <div style="font-size:0.95rem;font-weight:700;color:var(--text-white);" id="confirm-stylist-name">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert Container -->
+          <div id="booking-alert-box" class="alert" style="display:none;"></div>
+
+          <!-- Booking Form -->
+          <form id="journey-booking-form" style="background-color:var(--bg-surface);border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:26px;">
+            <!-- Date Selector Row -->
+            <div class="field">
+              <label for="booking-date-input">Appointment Date *</label>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <input type="date" id="booking-date-input" required style="flex:1;min-width:180px;" onchange="window.queuelessApp.handleDateChange(this.value)" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window.queuelessApp.setDateQuick('today')">Today</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="window.queuelessApp.setDateQuick('tomorrow')">Tomorrow</button>
+              </div>
+            </div>
+
+            <!-- Available Slots Grid -->
+            <div class="field">
+              <label>Available Time Slot *</label>
+              <div id="slots-loading-indicator" style="display:none;color:var(--accent-amber);font-size:0.85rem;margin-bottom:8px;">
+                <span class="spinner" style="width:12px;height:12px;"></span> Calculating live slot availability...
+              </div>
+              <div class="slot-chips-grid" id="available-slots-container">
+                <!-- Slot chips dynamically loaded -->
+              </div>
+              <input type="hidden" id="selected-slot-time" required />
+            </div>
+
+            <!-- Customer Details Row -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
+              <div class="field">
+                <label for="cust-full-name">Full Name *</label>
+                <input type="text" id="cust-full-name" placeholder="e.g. Rakshit Chauhan" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cust-phone-number">Mobile Number *</label>
+                <input type="tel" id="cust-phone-number" placeholder="10-digit mobile number" pattern="[0-9]{10}" required autocomplete="off" />
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="field">
+              <label for="cust-booking-notes">Special Instructions / Preferences (Optional)</label>
+              <textarea id="cust-booking-notes" rows="2" placeholder="Allergies, styling preferences, or special notes for your stylist..."></textarea>
+            </div>
+
+            <!-- Submit Button (ChaiCode High Contrast Action Button) -->
+            <button type="submit" class="btn btn-primary" id="confirm-booking-btn" style="width:100%;padding:14px;font-size:1rem;margin-top:8px;">
+              Confirm Appointment Reservation ↗
+            </button>
+            <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin-top:12px;">
+              ✓ Instant Digital Queue Token issued. No advance payment required.
+            </p>
+          </form>
+
+          <!-- Confirmed Booking Success Card (Initially Hidden) -->
+          <div id="booking-success-card" style="display:none;background:#FFFFFF;border:2px solid var(--accent-amber);border-radius:var(--radius-lg);padding:30px;text-align:center;margin-top:20px;box-shadow:var(--shadow-card);">
+            <div style="font-size:3rem;margin-bottom:10px;">🎉</div>
+            <h2 style="color:var(--navy-primary);margin-bottom:6px;">Appointment Confirmed!</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:18px;">Your token has been entered into the salon's live queue.</p>
+            
+            <div style="background:rgba(255,176,32,0.12);border:1px solid var(--accent-amber);border-radius:var(--radius-md);padding:16px;max-width:320px;margin:0 auto 20px auto;">
+              <div style="font-size:0.8rem;color:#B45309;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Your Queue Token</div>
+              <div style="font-size:2.8rem;font-weight:800;color:var(--navy-primary);line-height:1.2;" id="success-token-number">#Q-101</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:4px;" id="success-token-time">Scheduled Today</div>
+            </div>
+
+            <!-- SMS & Mobile Transmission Card -->
+            <div id="sms-confirmation-banner" style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-md);padding:16px;max-width:520px;margin:0 auto 22px auto;text-align:left;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;gap:6px;color:#065F46;font-weight:700;font-size:0.88rem;">
+                  <span>📱</span> SMS Confirmation for <span id="sms-recipient-phone" style="color:var(--navy-primary);text-decoration:underline;">+91 ----------</span>
+                </div>
+                <span class="tag" id="sms-delivery-status-tag" style="background:#DCFCE7;color:#166534;font-size:0.75rem;padding:2px 8px;">Simulated</span>
+              </div>
+              <div id="sms-message-text" style="font-size:0.84rem;color:var(--navy-primary);background:#FFFFFF;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid #DCFCE7;margin-bottom:12px;line-height:1.45;word-break:break-word;">
+                QueueLess confirmation details...
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <a href="#" id="sms-whatsapp-btn" target="_blank" class="btn btn-sm" style="background:#25D366;color:#ffffff;border:none;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                  💬 Open on WhatsApp
+                </a>
+                <a href="#" id="sms-native-btn" class="btn btn-sm" style="background:#1D4ED8;color:#ffffff;border:none;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+                  📲 Send SMS via Phone
+                </a>
+                <button type="button" id="sms-copy-btn" class="btn btn-ghost btn-sm" onclick="window.queuelessApp.copySmsText()">
+                  📋 Copy Text
+                </button>
+              </div>
+              <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;margin-bottom:0;line-height:1.4;">
+                💡 <strong>Instant Phone Delivery:</strong> Click <em>Open on WhatsApp</em> or <em>Send SMS via Phone</em> to deliver this ticket directly to your mobile handset.
+              </p>
+            </div>
+
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+              <a href="#" id="success-live-queue-btn" class="btn btn-primary">⚡ Track Live Queue Status ↗</a>
+              <button class="btn btn-ghost" onclick="window.queuelessApp.resetBookingFlow()">Book Another Service</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MANAGE BOOKINGS LOOKUP                                            -->
+      <!-- ================================================================= -->
+      <section class="section" id="my-appointments" style="padding:40px 0;border-top:1px solid var(--border-subtle);margin-top:30px;">
+        <div style="text-align:center;max-width:600px;margin:0 auto 25px auto;">
+          <span class="tag" style="background:rgba(255,255,255,0.06);margin-bottom:8px;">Self-Service</span>
+          <h2>Find Your Appointment &amp; Queue Token</h2>
+          <p>Enter your 10-digit mobile number to view active tokens, live queue positions, and booking history.</p>
+        </div>
+
+        <form class="lookup-form" id="lookup-appointment-form" style="max-width:480px;margin:0 auto;display:flex;gap:10px;">
+          <input type="tel" id="lookup-phone-input" placeholder="10-digit mobile number" pattern="[0-9]{10}" required autocomplete="off" style="flex:1;" />
+          <button type="submit" class="btn btn-primary">Find ↗</button>
+        </form>
+
+        <div id="lookup-results" style="max-width:700px;margin:25px auto 0 auto;"></div>
+      </section>
+
+    </main>
+
+    <!-- ===== Footer (ChaiCode Style) ===== -->
+    <footer class="footer">
+      <div class="container">
+        <div>
+          <div class="brand-wrapper" style="margin-bottom:12px;">
+            <div class="brand-logo-icon">☕</div>
+            <span class="brand" style="font-size:1.2rem;">Queue<span>Less</span></span>
+          </div>
+          <p style="max-width:320px;font-size:0.88rem;">
+            Real-time salon discovery, service cataloging, and intelligent queue management with zero waiting time.
+          </p>
+        </div>
+        <div>
+          <h4>Discover</h4>
+          <ul>
+            <li><a href="#step-1-section">Nearby Salons (1–2 KM)</a></li>
+            <li><a href="#step-2-section">Services Catalogue</a></li>
+            <li><a href="#step-3-section">Specialist Stylists</a></li>
+            <li><a href="#step-4-section">Live Queue Tokens</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Portals</h4>
+          <ul>
+            <li><a href="auth.html?role=shopkeeper">Salon Owner Sign In</a></li>
+            <li><a href="auth.html?role=admin">Platform Admin Portal</a></li>
+            <li><a href="admin.html">Salon Management Console</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Security &amp; Tech</h4>
+          <ul>
+            <li><a href="javascript:void(0)">MongoDB Geospatial 2dsphere</a></li>
+            <li><a href="javascript:void(0)">Socket.IO Real-Time Stream</a></li>
+            <li><a href="javascript:void(0)">NoSQL Injection Sanitized</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 QueueLess Smart Salon Platform. Engineered with ChaiCode design philosophy.
+      </div>
+    </footer>
+
+    <!-- ===== Client Scripts ===== -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      if (typeof io === 'undefined') {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.socket.io/4.7.5/socket.io.min.js';
+        document.head.appendChild(s);
+      }
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/discovery.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

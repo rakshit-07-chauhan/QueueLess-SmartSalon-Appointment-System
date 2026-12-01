@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Operations &amp; Administration Dashboard — QueueLess</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Management Top Tabs (Linen & Navy Styling) */
+    .admin-nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border-card);
+      padding-bottom: 2px;
+      overflow-x: auto;
+    }
+    .admin-tab-btn {
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      background: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .admin-tab-btn:hover {
+      color: var(--navy-primary);
+      background-color: var(--bg-surface-elevated);
+    }
+    .admin-tab-btn.active {
+      background-color: #FFFFFF;
+      color: var(--navy-primary);
+      border: 1px solid var(--border-card);
+      border-bottom-color: #FFFFFF;
+      margin-bottom: -2px;
+      font-weight: 800;
+      box-shadow: 0 -2px 8px rgba(18, 31, 51, 0.05);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      line-height: 1.1;
+    }
+    .kpi-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Live Queue Columns */
+    .queue-board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .queue-col {
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+      box-shadow: var(--shadow-card);
+    }
+    .queue-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .queue-col-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .queue-count-badge {
+      background-color: var(--accent-amber);
+      color: var(--navy-primary);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* Queue Item Card */
+    .queue-item-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(18, 31, 51, 0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .queue-item-card:hover {
+      box-shadow: 0 4px 14px rgba(255, 176, 32, 0.2);
+      border-color: var(--border-highlight);
+    }
+    .queue-token-tag {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      letter-spacing: 0.5px;
+    }
+    .position-pill {
+      background-color: rgba(255, 176, 32, 0.15);
+      color: #B45309;
+      border: 1px solid rgba(255, 176, 32, 0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+    .queue-btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-action-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .btn-call {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border-color: #FCD34D;
+    }
+    .btn-call:hover { background-color: #FDE68A; }
+    .btn-start {
+      background-color: #D1FAE5;
+      color: #065F46;
+      border-color: #A7F3D0;
+    }
+    .btn-start:hover { background-color: #A7F3D0; }
+    .btn-complete {
+      background-color: #10B981;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .btn-complete:hover { background-color: #059669; }
+    .btn-cancel {
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border-color: #FECACA;
+    }
+    .btn-cancel:hover { background-color: #FECACA; }
+
+    /* Live Socket Badge */
+    .socket-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background-color: rgba(5, 150, 105, 0.12);
+      color: #065F46;
+      border: 1px solid rgba(5, 150, 105, 0.3);
+    }
+    .socket-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #059669;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Admin Badge */
+    .super-admin-pill {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar (Navy 30%) -->
+  <header class="navbar">
+    <div class="container">
+      <div class="brand-wrapper">
+        <div class="brand-logo-icon">☕</div>
+        <a href="index.html" class="brand">Queue<span>Less</span></a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">← Customer Portal</a>
+        <a href="salon.html?id=mine" id="nav-view-salon-link">View Public Salon</a>
+        <span id="user-role-badge"></span>
+        <a href="javascript:void(0)" onclick="handleLogout()" style="color:#FCA5A5;">Sign Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Login Section (Shown if not logged in) ===== -->
+  <section class="section" id="admin-login-section">
+    <div class="container">
+      <div style="max-width:460px;margin:50px auto;background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:35px;box-shadow:var(--shadow-card);">
+        <h2 style="text-align:center;color:var(--navy-primary);margin-bottom:6px;">Dashboard Sign In</h2>
+        <p style="text-align:center;color:var(--text-secondary);font-size:0.88rem;margin-bottom:24px;">Authorized for Salon Owners, Stylists, and System Administrators.</p>
+
+        <div id="admin-alert" style="display:none;padding:12px;border-radius:6px;margin-bottom:15px;font-size:0.9rem;"></div>
+
+        <form class="login-card" style="border:none;padding:0;background:none;box-shadow:none;">
+          <div class="field">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" name="email" required placeholder="owner@queueless.com" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" required placeholder="Enter password" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="login-submit-btn" style="width:100%;margin-top:10px;">Sign In to Dashboard ➜</button>
+          
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle);font-size:0.82rem;color:var(--text-secondary);text-align:center;">
+            Need help? Contact Platform Admin: <strong>admin@queueless.com</strong>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Main Operations Dashboard (Shown when authorized) ===== -->
+  <section class="section" id="admin-dashboard-section" style="display:none;padding-top:25px;">
+    <div class="container">
+      
+      <!-- Top Management Bar: Salon Selector & Quick Controls -->
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:22px;background:#FFFFFF;border:1px solid var(--border-card);padding:14px 20px;border-radius:var(--radius-md);box-shadow:var(--shadow-card);">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label style="font-weight:800;color:var(--navy-primary);font-size:0.9rem;">Active Salon:</label>
+          <select id="dash-salon-select" onchange="handleSalonSelectChange()" style="padding:8px 14px;border:1px solid var(--border-card);border-radius:var(--radius-sm);font-size:0.92rem;font-weight:700;color:var(--navy-primary);background:#FFFFFF;min-width:260px;">
+            <option value="">Loading salons...</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openWalkInModal()">
+            ➕ Add Walk-In Customer
+          </button>
+          <!-- Admin Onboard Salon Button (Visible only to Admin) -->
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-admin-onboard-shop" style="display:none;" onclick="openAdminOnboardModal()">
+            🏢 Onboard Salon &amp; Owner
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="socket-badge" id="socket-status-badge">
+            <span class="socket-dot"></span>
+            <span id="socket-status-text">Live Queue Sync Active</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="refreshCurrentView()">
+            🔄 Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab-btn active" id="tab-btn-queue" onclick="switchAdminTab('queue')">
+          ⚡ Live Queue Console
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-appointments" onclick="switchAdminTab('appointments')">
+          📅 Appointments
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-services" onclick="switchAdminTab('services')">
+          ✂️ Services Menu
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-staff" onclick="switchAdminTab('staff')">
+          👥 Staff Team
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-salon" onclick="switchAdminTab('salon')">
+          ⚙️ Salon Profile
+        </button>
+        <button class="admin-tab-btn" id="tab-btn-analytics" onclick="switchAdminTab('analytics')">
+          📊 Business Analytics
+        </button>
+        <!-- Single Super Admin Tab (Strictly restricted to Admin role) -->
+        <button class="admin-tab-btn" id="tab-btn-admin" style="display:none;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;" onclick="switchAdminTab('admin')">
+          🛡️ Super Admin Central
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: LIVE REAL-TIME QUEUE CONSOLE ================= -->
+      <div id="admin-tab-queue-view">
+        <!-- Live KPI Summary Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Current Serving Token</div>
+            <div class="kpi-value" id="kpi-current-token">—</div>
+            <div class="kpi-subtitle" id="kpi-current-desc">No active chair</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Next Customer</div>
+            <div class="kpi-value" id="kpi-next-customer" style="color:#B45309;">—</div>
+            <div class="kpi-subtitle" id="kpi-next-desc">Queue empty</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Waiting in Line</div>
+            <div class="kpi-value" id="kpi-waiting-count">0</div>
+            <div class="kpi-subtitle">Customers waiting</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">In Progress</div>
+            <div class="kpi-value" id="kpi-inprogress-count">0</div>
+            <div class="kpi-subtitle">Chairs occupied</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Completed Today</div>
+            <div class="kpi-value" id="kpi-completed-count" style="color:#059669;">0</div>
+            <div class="kpi-subtitle">Services finished</div>
+          </div>
+        </div>
+
+        <!-- 3-Column Real-Time Queue Columns -->
+        <div class="queue-board-grid">
+          <!-- Column 1: In Progress / Called -->
+          <div class="queue-col">
+            <div class="queue-col-header">
+              <span class="queue-col-title">✂️ In-Service / Called</span>
+              <span class="queue-count-badge" id="badge-inprogress-count">0</span>
+            </div>
+            <div id="col-inprogress-list" style="flex:1;"></div>
+          </div>
+
+          <!-- Column 2: Waiting Queue -->
+          <div class="queue-col">
+            <div class="queue-col-header">
+              <span class="queue-col-title">⏳ Waiting Queue</span>
+              <span class="queue-count-badge" id="badge-waiting-count">0</span>
+            </div>
+            <div id="col-waiting-list" style="flex:1;"></div>
+          </div>
+
+          <!-- Column 3: Completed Today -->
+          <div class="queue-col">
+            <div class="queue-col-header">
+              <span class="queue-col-title">✅ Completed Today</span>
+              <span class="queue-count-badge" id="badge-completed-count" style="background:#D1FAE5;color:#065F46;">0</span>
+            </div>
+            <div id="col-completed-list" style="flex:1;max-height:550px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: APPOINTMENTS ================= -->
+      <div id="admin-tab-appointments-view" style="display:none;">
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);padding:15px 20px;border-radius:var(--radius-lg);margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow-card);">
+          <label style="font-weight:700;font-size:0.88rem;color:var(--navy-primary);">Filter Date:</label>
+          <input type="date" id="dash-date-filter" onchange="loadDashboardAppointments()" style="padding:6px 10px;border:1px solid var(--border-card);background:#FFFFFF;color:var(--navy-primary);border-radius:var(--radius-sm);font-size:0.88rem;" />
+          
+          <label style="font-weight:700;font-size:0.88rem;color:var(--navy-primary);margin-left:10px;">Status:</label>
+          <select id="dash-status-filter" onchange="loadDashboardAppointments()" style="padding:7px 10px;border:1px solid var(--border-card);background:#FFFFFF;color:var(--navy-primary);border-radius:var(--radius-sm);font-size:0.88rem;">
+            <option value="">All Statuses</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="in-queue">In-Queue</option>
+            <option value="in-service">In-Service</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div style="background-color:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);overflow-x:auto;box-shadow:var(--shadow-card);">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Stylist</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-tbody"></tbody>
+          </table>
+          <div id="appointments-empty-state" style="display:none;padding:50px 20px;text-align:center;color:var(--text-secondary);">
+            <div style="font-size:2.5rem;margin-bottom:8px;">📅</div>
+            <h3 style="color:var(--navy-primary);margin-bottom:4px;">No Appointments Found</h3>
+            <p style="font-size:0.9rem;">There are no appointments matching this date and filter.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 3: SERVICES MANAGEMENT (Admin & Owner) ================= -->
+      <div id="admin-tab-services-view" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <h3 style="color:var(--navy-primary);margin:0;">Salon Services Catalog</h3>
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:2px;">Both Salon Owners and Platform Administrator can add or remove treatments.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAddServiceModal()">
+            ➕ Add New Service
+          </button>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);overflow-x:auto;box-shadow:var(--shadow-card);">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Category</th>
+                <th>Price (₹)</th>
+                <th>Duration</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="services-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= TAB 4: STAFF MANAGEMENT (Admin & Owner) ================= -->
+      <div id="admin-tab-staff-view" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <h3 style="color:var(--navy-primary);margin:0;">Stylists &amp; Staff Team</h3>
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:2px;">Manage stylists, shift hours, and weekly holidays.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAddStaffModal()">
+            ➕ Add Stylist
+          </button>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);overflow-x:auto;box-shadow:var(--shadow-card);">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Stylist Name</th>
+                <th>Role</th>
+                <th>Shift Hours</th>
+                <th>Weekly Off</th>
+                <th>Contact</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="staff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= TAB 5: SALON PROFILE & SETTINGS ================= -->
+      <div id="admin-tab-salon-view" style="display:none;">
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:28px;max-width:720px;margin:0 auto;box-shadow:var(--shadow-card);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="color:var(--navy-primary);margin:0;" id="salon-edit-heading">Edit Salon Profile</h3>
+            <span class="tag" style="background:#FEF3C7;color:#92400E;border-color:#FCD34D;">🔒 Salon Deletion Restricted to Admin</span>
+          </div>
+
+          <div id="salon-edit-alert" style="display:none;padding:12px;border-radius:6px;margin-bottom:15px;"></div>
+
+          <form id="salon-edit-form" onsubmit="handleSalonEditSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+            <div class="field">
+              <label for="edit-salon-name">Salon Name</label>
+              <input type="text" id="edit-salon-name" required />
+            </div>
+
+            <div class="field">
+              <label for="edit-salon-desc">Description</label>
+              <textarea id="edit-salon-desc" style="min-height:70px;"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="edit-salon-phone">Phone Number</label>
+                <input type="tel" id="edit-salon-phone" required />
+              </div>
+              <div class="field">
+                <label for="edit-salon-city">City</label>
+                <input type="text" id="edit-salon-city" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="edit-opening-hours">Opening Hours</label>
+                <input type="time" id="edit-opening-hours" required />
+              </div>
+              <div class="field">
+                <label for="edit-closing-hours">Closing Hours</label>
+                <input type="time" id="edit-closing-hours" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edit-weekly-holidays">Weekly Holidays (comma-separated, e.g. Tuesday, Sunday)</label>
+              <input type="text" id="edit-weekly-holidays" placeholder="e.g. Tuesday" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="save-salon-btn" style="width:100%;margin-top:12px;">
+              Save Salon Profile Settings
+            </button>
+          </form>
+
+          <!-- Security notice explaining that owner cannot delete shop -->
+          <div style="margin-top:25px;padding:14px;background:var(--bg-page);border:1px dashed var(--border-card);border-radius:var(--radius-sm);font-size:0.83rem;color:var(--text-secondary);">
+            <strong>🛡️ Platform Policy:</strong> Salon owners <em>cannot</em> delete their shop profile. Only the Platform Administrator can permanently remove a shop facility.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 6: BUSINESS ANALYTICS ================= -->
+      <div id="admin-tab-analytics-view" style="display:none;">
+        <h3 style="color:var(--navy-primary);margin-bottom:18px;" id="analytics-salon-title">Salon Business Analytics</h3>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Total Appointments</div>
+            <div class="kpi-value" id="ana-total-appt">0</div>
+            <div class="kpi-subtitle">All-time bookings</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Completed Services</div>
+            <div class="kpi-value" id="ana-completed-appt" style="color:#059669;">0</div>
+            <div class="kpi-subtitle">Successfully serviced</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Estimated Revenue</div>
+            <div class="kpi-value" id="ana-revenue" style="color:#B45309;">₹0</div>
+            <div class="kpi-subtitle">From completed bookings</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Walk-In Customers</div>
+            <div class="kpi-value" id="ana-walkins" style="color:var(--navy-light);">0</div>
+            <div class="kpi-subtitle">Direct salon walk-ins</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 7: SINGLE SUPER ADMIN CENTRAL (ADMIN ONLY) ================= -->
+      <div id="admin-tab-admin-view" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3 style="color:var(--navy-primary);margin:0;display:flex;align-items:center;gap:8px;">
+              🛡️ Platform Administrator Directorate
+              <span class="super-admin-pill">★ Single Super Admin Verified</span>
+            </h3>
+            <p style="font-size:0.88rem;color:var(--text-secondary);margin-top:4px;">
+              Highest authority control: Onboard shopkeepers &amp; salons, remove shops, oversee completed services, and manage platform users.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openAdminOnboardModal()">
+            ➕ Onboard New Salon &amp; Owner
+          </button>
+        </div>
+
+        <!-- Platform KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Platform Users</div>
+            <div class="kpi-value" id="adm-total-users">0</div>
+            <div class="kpi-subtitle" id="adm-users-breakdown">Customers / Shopkeepers</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Total Registered Salons</div>
+            <div class="kpi-value" id="adm-total-salons">0</div>
+            <div class="kpi-subtitle" id="adm-salons-breakdown">Active Salons</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Platform Bookings</div>
+            <div class="kpi-value" id="adm-total-appts">0</div>
+            <div class="kpi-subtitle">Total reservations</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Live Queue Tokens</div>
+            <div class="kpi-value" id="adm-total-tokens">0</div>
+            <div class="kpi-subtitle">Tokens generated</div>
+          </div>
+        </div>
+
+        <!-- Section 1: Salons Directorate (Full Owner info, Services, Stylists & Delete Shop) -->
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:22px;margin:30px 0;box-shadow:var(--shadow-card);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h4 style="color:var(--navy-primary);margin:0;font-size:1.15rem;">🏢 Registered Salons &amp; Shopkeeper Directorate</h4>
+              <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:2px;">Admin has full visibility over owner details, services catalogue, and staff roster. Admin can delete any shop.</p>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Salon Name</th>
+                  <th>Owner Name &amp; Contact</th>
+                  <th>Location</th>
+                  <th>Services</th>
+                  <th>Stylists</th>
+                  <th>Appts</th>
+                  <th>Administrative Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-detailed-salons-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Completed Services Audit Trail -->
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:22px;margin-bottom:30px;box-shadow:var(--shadow-card);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div>
+              <h4 style="color:var(--navy-primary);margin:0;font-size:1.15rem;">📋 Platform-Wide Completed Services Audit</h4>
+              <p style="font-size:0.84rem;color:var(--text-secondary);margin-top:2px;">Complete log of which shop completed which service, customer names, assigned stylists, and amounts.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="loadCompletedServicesAudit()">🔄 Refresh Audit</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Salon</th>
+                  <th>Service</th>
+                  <th>Customer Name</th>
+                  <th>Customer Phone</th>
+                  <th>Stylist</th>
+                  <th>Price</th>
+                  <th>Date &amp; Time</th>
+                </tr>
+              </thead>
+              <tbody id="adm-services-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Platform Users -->
+        <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-card);">
+          <h4 style="color:var(--navy-primary);margin-bottom:14px;font-size:1.15rem;">👥 Platform Users &amp; Role Governance</h4>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Account Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== MODAL 1: Admin Onboard Salon & Owner ===== -->
+  <div class="modal-backdrop" id="admin-onboard-modal-backdrop">
+    <div class="modal-card" style="max-width:650px;">
+      <button class="modal-close-btn" onclick="closeAdminOnboardModal()">✕</button>
+      <span class="eyebrow" style="color:#B45309;">Super Admin Governance</span>
+      <h2 style="font-size:1.35rem;margin:4px 0 14px 0;color:var(--navy-primary);">Onboard New Salon &amp; Owner</h2>
+
+      <div id="admin-onboard-alert" style="display:none;padding:10px;border-radius:6px;margin-bottom:14px;font-size:0.88rem;"></div>
+
+      <form id="admin-onboard-form" onsubmit="handleAdminOnboardSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+        <div style="background:var(--bg-page);border:1px solid var(--border-card);border-radius:var(--radius-md);padding:14px;margin-bottom:16px;">
+          <h4 style="color:var(--navy-primary);margin-bottom:10px;font-size:0.95rem;">👤 Shopkeeper / Owner Details</h4>
+          <div class="form-row">
+            <div class="field">
+              <label for="onb-owner-name">Owner Full Name *</label>
+              <input type="text" id="onb-owner-name" required placeholder="e.g. Ramesh Chandra" />
+            </div>
+            <div class="field">
+              <label for="onb-owner-email">Owner Email Address *</label>
+              <input type="email" id="onb-owner-email" required placeholder="owner@gmail.com" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="onb-owner-phone">Owner 10-Digit Phone *</label>
+              <input type="tel" id="onb-owner-phone" required pattern="[0-9]{10}" placeholder="9876543210" />
+            </div>
+            <div class="field">
+              <label for="onb-owner-password">Owner Login Password *</label>
+              <input type="password" id="onb-owner-password" required minlength="6" placeholder="Password123!" value="Password123!" />
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-page);border:1px solid var(--border-card);border-radius:var(--radius-md);padding:14px;margin-bottom:16px;">
+          <h4 style="color:var(--navy-primary);margin-bottom:10px;font-size:0.95rem;">🏢 Salon Facility Profile</h4>
+          <div class="field">
+            <label for="onb-salon-name">Salon Name *</label>
+            <input type="text" id="onb-salon-name" required placeholder="e.g. Royal Barber &amp; Spa" />
+          </div>
+          <div class="field">
+            <label for="onb-salon-desc">Description</label>
+            <textarea id="onb-salon-desc" placeholder="Specialities, amenities, and grooming services..."></textarea>
+          </div>
+          <div class="field">
+            <label for="onb-salon-addr">Full Street Address *</label>
+            <input type="text" id="onb-salon-addr" required placeholder="Shop 12, KIET Main Market Road" />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="onb-salon-city">City *</label>
+              <input type="text" id="onb-salon-city" required value="Ghaziabad" />
+            </div>
+            <div class="field">
+              <label for="onb-salon-state">State *</label>
+              <input type="text" id="onb-salon-state" required value="Uttar Pradesh" />
+            </div>
+            <div class="field">
+              <label for="onb-salon-pin">Pincode *</label>
+              <input type="text" id="onb-salon-pin" required value="201206" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="onb-salon-phone">Salon Phone *</label>
+              <input type="tel" id="onb-salon-phone" required placeholder="0120-456789" />
+            </div>
+            <div class="field">
+              <label for="onb-salon-open">Opening Hours *</label>
+              <input type="time" id="onb-salon-open" required value="09:00" />
+            </div>
+            <div class="field">
+              <label for="onb-salon-close">Closing Hours *</label>
+              <input type="time" id="onb-salon-close" required value="21:00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="onb-salon-holidays">Weekly Holidays</label>
+            <input type="text" id="onb-salon-holidays" placeholder="e.g. Tuesday" value="Tuesday" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="onb-submit-btn" style="width:100%;padding:12px;">
+          Register Salon &amp; Owner Profile ➜
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL 2: Walk-In Customer Modal ===== -->
+  <div class="modal-backdrop" id="walkin-modal-backdrop">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeWalkInModal()">✕</button>
+      <span class="eyebrow" style="color:#B45309;">Walk-In Desk</span>
+      <h2 style="font-size:1.35rem;margin:4px 0 14px 0;color:var(--navy-primary);">Add Walk-In to Live Queue</h2>
+
+      <div id="walkin-modal-alert" style="display:none;padding:10px;border-radius:6px;margin-bottom:12px;font-size:0.88rem;"></div>
+
+      <form id="walkin-form" onsubmit="handleWalkInSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+        <div class="field">
+          <label for="walkin-cust-name">Customer Full Name *</label>
+          <input type="text" id="walkin-cust-name" required placeholder="e.g. Ramesh Chandra" />
+        </div>
+        <div class="field">
+          <label for="walkin-cust-phone">Mobile Phone (Optional)</label>
+          <input type="tel" id="walkin-cust-phone" pattern="[0-9]{10}" placeholder="10-digit mobile number" />
+        </div>
+        <div class="field">
+          <label for="walkin-service">Select Service *</label>
+          <select id="walkin-service" required onchange="handleWalkInServiceChange()">
+            <option value="">-- Choose Service --</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="walkin-staff">Assigned Stylist</label>
+            <select id="walkin-staff">
+              <option value="">Any Available Specialist</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="walkin-duration">Estimated Duration (min)</label>
+            <input type="number" id="walkin-duration" min="5" max="240" value="30" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="walkin-notes">Notes (Optional)</label>
+          <textarea id="walkin-notes" placeholder="Special hair/skin instructions..." style="min-height:55px;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="walkin-submit-btn" style="width:100%;margin-top:10px;">
+          Generate Token &amp; Insert into Queue ➜
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL 3: Add Service Modal ===== -->
+  <div class="modal-backdrop" id="add-service-modal-backdrop">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeAddServiceModal()">✕</button>
+      <span class="eyebrow" style="color:#B45309;">Catalogue Expansion</span>
+      <h2 style="font-size:1.35rem;margin:4px 0 14px 0;color:var(--navy-primary);">Add Service to Catalog</h2>
+
+      <div id="add-service-modal-alert" style="display:none;padding:10px;border-radius:6px;margin-bottom:12px;font-size:0.88rem;"></div>
+
+      <form id="add-service-form" onsubmit="handleAddServiceSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+        <div class="field">
+          <label for="new-serv-name">Service Name *</label>
+          <input type="text" id="new-serv-name" required placeholder="e.g. Classic Haircut &amp; Beard Trim" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="new-serv-category">Category</label>
+            <select id="new-serv-category">
+              <option value="Hair">Hair</option>
+              <option value="Skin">Skin &amp; Facial</option>
+              <option value="Nails">Nails</option>
+              <option value="Makeup">Makeup</option>
+              <option value="Spa">Spa &amp; Massage</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-serv-price">Price (₹) *</label>
+            <input type="number" id="new-serv-price" required min="10" placeholder="e.g. 499" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-serv-duration">Estimated Duration (minutes) *</label>
+          <input type="number" id="new-serv-duration" required min="5" value="30" />
+        </div>
+        <div class="field">
+          <label for="new-serv-desc">Description</label>
+          <textarea id="new-serv-desc" placeholder="Details about this treatment..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="add-service-submit-btn" style="width:100%;margin-top:10px;">
+          Save Service to Catalog ➜
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL 4: Add Staff Modal ===== -->
+  <div class="modal-backdrop" id="add-staff-modal-backdrop">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeAddStaffModal()">✕</button>
+      <span class="eyebrow" style="color:#B45309;">Team Roster</span>
+      <h2 style="font-size:1.35rem;margin:4px 0 14px 0;color:var(--navy-primary);">Add Stylist to Team</h2>
+
+      <div id="add-staff-modal-alert" style="display:none;padding:10px;border-radius:6px;margin-bottom:12px;font-size:0.88rem;"></div>
+
+      <form id="add-staff-form" onsubmit="handleAddStaffSubmit(event)" style="border:none;padding:0;background:none;max-width:none;">
+        <div class="field">
+          <label for="new-staff-name">Stylist Full Name *</label>
+          <input type="text" id="new-staff-name" required placeholder="e.g. Sanya Mirza" />
+        </div>
+        <div class="field">
+          <label for="new-staff-phone">Phone Number (Optional)</label>
+          <input type="tel" id="new-staff-phone" pattern="[0-9]{10}" placeholder="10-digit mobile" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="new-staff-start">Shift Start Time</label>
+            <input type="time" id="new-staff-start" value="10:00" required />
+          </div>
+          <div class="field">
+            <label for="new-staff-end">Shift End Time</label>
+            <input type="time" id="new-staff-end" value="19:00" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-staff-holidays">Weekly Off Days</label>
+          <input type="text" id="new-staff-holidays" placeholder="e.g. Monday" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="add-staff-submit-btn" style="width:100%;margin-top:10px;">
+          Add Stylist to Team ➜
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer (Navy 30%) -->
+  <footer class="footer">
+    <div class="container">
+      <div>
+        <a href="index.html" class="brand" style="color:#FFFFFF;">Queue<span style="color:var(--accent-amber);">Less</span> — Salon Operations</a>
+        <p style="margin-top:6px;font-size:0.88rem;">Authorized portal for salon owners, staff stylists, and the Platform Administrator.</p>
+      </div>
+      <div style="font-size:0.85rem;color:#A3B5CC;">
+        Theme: 60% Linen • 30% Navy • 10% Amber (#FFB020)
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 QueueLess System.
+    </div>
+  </footer>
+
+  <!-- Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    if (typeof io === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.socket.io/4.7.5/socket.io.min.js';
+      document.head.appendChild(script);
+    }
+  </script>
+  <script src="js/api.js"></script>
+  <script>
+    let currentUser = null;
+    let currentSalons = [];
+    let selectedSalonId = null;
+    let socket = null;
+    let activeTab = 'queue';
+    let currentSalonServices = [];
+    let currentSalonStaff = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const today = new Date().toISOString().split('T')[0];
+      const dateFilter = document.getElementById('dash-date-filter');
+      if (dateFilter) dateFilter.value = today;
+
+      const token = window.queuelessApi.getToken();
+      if (token) {
+        try {
+          const res = await window.queuelessApi.getMe();
+          currentUser = res.user;
+          if (['shopkeeper', 'staff', 'admin'].includes(currentUser.role)) {
+            showDashboard(currentUser);
+          } else {
+            showLoginAlert('Access Denied: Customer accounts cannot access the salon operations dashboard.', 'error');
+          }
+        } catch (e) {
+          window.queuelessApi.clearSession();
+        }
+      }
+
+      // Login form handler
+      const loginForm = document.querySelector('.login-card');
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value.trim();
+          const password = document.getElementById('loginPassword').value;
+          const submitBtn = document.getElementById('login-submit-btn');
+
+          submitBtn.disabled = true;
+          submitBtn.innerText = 'Verifying credentials...';
+
+          try {
+            const res = await window.queuelessApi.login(email, password);
+            currentUser = res.user;
+            if (['shopkeeper', 'staff', 'admin'].includes(currentUser.role)) {
+              showDashboard(currentUser);
+            } else {
+              window.queuelessApi.clearSession();
+              showLoginAlert('Access Denied: Customer accounts cannot access the salon operations dashboard.', 'error');
+            }
+          } catch (err) {
+            showLoginAlert(err.message || 'Login failed. Please verify credentials.', 'error');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Sign In to Dashboard ➜';
+          }
+        });
+      }
+    });
+
+    function showLoginAlert(msg, type) {
+      const alertBox = document.getElementById('admin-alert');
+      alertBox.style.display = 'block';
+      alertBox.className = type === 'error' ? 'alert alert-error' : 'alert alert-success';
+      alertBox.innerText = msg;
+    }
+
+    async function showDashboard(user) {
+      document.getElementById('admin-login-section').style.display = 'none';
+      document.getElementById('admin-dashboard-section').style.display = 'block';
+
+      const roleBadge = document.getElementById('user-role-badge');
+      if (user.role === 'admin') {
+        document.getElementById('tab-btn-admin').style.display = 'inline-flex';
+        document.getElementById('btn-admin-onboard-shop').style.display = 'inline-flex';
+        roleBadge.innerHTML = `<span class="super-admin-pill">🛡️ Super Admin: ${escapeHtml(user.name)}</span>`;
+      } else {
+        document.getElementById('tab-btn-admin').style.display = 'none';
+        document.getElementById('btn-admin-onboard-shop').style.display = 'none';
+        roleBadge.innerHTML = `<span class="position-pill">🏢 Salon Owner: ${escapeHtml(user.name)}</span>`;
+      }
+
+      initSocketConnection();
+      await loadUserSalons();
+    }
+
+    function initSocketConnection() {
+      if (typeof io === 'undefined') return;
+
+      const token = window.queuelessApi.getToken();
+      socket = io({
+        auth: { token },
+        transports: ['websocket', 'polling']
+      });
+
+      socket.on('connect', () => {
+        updateSocketBadge(true);
+        if (selectedSalonId) {
+          joinSalonSocketRoom(selectedSalonId);
+        }
+      });
+
+      socket.on('disconnect', () => {
+        updateSocketBadge(false);
+      });
+
+      socket.on('queue:updated', (queueState) => {
+        if (activeTab === 'queue') {
+          renderLiveQueueBoard(queueState);
+        }
+      });
+    }
+
+    function updateSocketBadge(isConnected) {
+      const badge = document.getElementById('socket-status-badge');
+      const text = document.getElementById('socket-status-text');
+      if (isConnected) {
+        badge.style.backgroundColor = 'rgba(5, 150, 105, 0.12)';
+        badge.style.color = '#065F46';
+        text.innerText = 'Live Queue Sync Active';
+      } else {
+        badge.style.backgroundColor = 'rgba(220, 38, 38, 0.12)';
+        badge.style.color = '#991B1B';
+        text.innerText = 'Queue Offline (Reconnecting)';
+      }
+    }
+
+    function joinSalonSocketRoom(salonId) {
+      if (socket && socket.connected) {
+        socket.emit('join:salon', salonId);
+      }
+    }
+
+    async function loadUserSalons() {
+      const salonSelect = document.getElementById('dash-salon-select');
+      try {
+        let res;
+        // If Admin, load all salons across platform so admin can manage any salon
+        if (currentUser.role === 'admin') {
+          res = await window.queuelessApi.get('/admin/salons');
+          currentSalons = res.data || [];
+        } else {
+          // If Owner, load only their owned salons
+          res = await window.queuelessApi.get('/salons/mine');
+          currentSalons = res.salons || [];
+        }
+
+        if (currentSalons.length === 0) {
+          salonSelect.innerHTML = '<option value="">No registered salons found</option>';
+          return;
+        }
+
+        salonSelect.innerHTML = currentSalons.map(s => `
+          <option value="${s._id}">${escapeHtml(s.salonName)} (${escapeHtml(s.city || '')})</option>
+        `).join('');
+
+        if (!selectedSalonId || !currentSalons.find(s => s._id === selectedSalonId)) {
+          selectedSalonId = currentSalons[0]._id;
+        }
+        salonSelect.value = selectedSalonId;
+
+        document.getElementById('nav-view-salon-link').href = `salon.html?id=${selectedSalonId}`;
+
+        joinSalonSocketRoom(selectedSalonId);
+        await refreshCurrentView();
+        await loadSalonMeta();
+
+      } catch (err) {
+        salonSelect.innerHTML = '<option value="">Failed to load salons</option>';
+      }
+    }
+
+    function handleSalonSelectChange() {
+      selectedSalonId = document.getElementById('dash-salon-select').value;
+      document.getElementById('nav-view-salon-link').href = `salon.html?id=${selectedSalonId}`;
+      joinSalonSocketRoom(selectedSalonId);
+      refreshCurrentView();
+      loadSalonMeta();
+    }
+
+    function switchAdminTab(tabName) {
+      activeTab = tabName;
+      const tabIds = ['queue', 'appointments', 'services', 'staff', 'salon', 'analytics', 'admin'];
+      tabIds.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const view = document.getElementById(`admin-tab-${t}-view`);
+        if (btn) btn.classList.toggle('active', t === tabName);
+        if (view) view.style.display = (t === tabName) ? 'block' : 'none';
+      });
+
+      refreshCurrentView();
+    }
+
+    async function refreshCurrentView() {
+      if (activeTab === 'queue') {
+        await loadLiveQueue();
+      } else if (activeTab === 'appointments') {
+        await loadDashboardAppointments();
+      } else if (activeTab === 'services') {
+        await loadServicesTable();
+      } else if (activeTab === 'staff') {
+        await loadStaffTable();
+      } else if (activeTab === 'salon') {
+        await populateSalonEditForm();
+      } else if (activeTab === 'analytics') {
+        await loadSalonAnalytics();
+      } else if (activeTab === 'admin') {
+        await loadAdminOverview();
+      }
+    }
+
+    /**
+     * Load Live Queue
+     */
+    async function loadLiveQueue() {
+      if (!selectedSalonId) return;
+      try {
+        const res = await window.queuelessApi.get(`/queue/${selectedSalonId}/live`);
+        renderLiveQueueBoard(res.data);
+      } catch (err) {
+        console.error('Failed to load live queue:', err);
+      }
+    }
+
+    function renderLiveQueueBoard(data) {
+      if (!data) return;
+
+      document.getElementById('kpi-current-token').innerText = data.currentToken || '—';
+      document.getElementById('kpi-current-desc').innerText = data.currentServing 
+        ? `${escapeHtml(data.currentServing.customerName)} (${escapeHtml(data.currentServing.staffName || 'Stylist')})`
+        : 'No chair currently active';
+
+      document.getElementById('kpi-next-customer').innerText = data.nextCustomer ? `#${data.nextCustomer.tokenNumber}` : '—';
+      document.getElementById('kpi-next-desc').innerText = data.nextCustomer 
+        ? `${escapeHtml(data.nextCustomer.customerName)} • Wait: ${data.nextCustomer.estimatedWaitMinutes}m`
+        : 'Queue empty';
+
+      document.getElementById('kpi-waiting-count').innerText = data.counts?.waiting || 0;
+      document.getElementById('kpi-inprogress-count').innerText = data.counts?.inProgress || 0;
+      document.getElementById('kpi-completed-count').innerText = data.counts?.completed || 0;
+
+      document.getElementById('badge-waiting-count').innerText = data.counts?.waiting || 0;
+      document.getElementById('badge-inprogress-count').innerText = data.counts?.inProgress || 0;
+      document.getElementById('badge-completed-count').innerText = data.counts?.completed || 0;
+
+      // Col 1: In-Progress
+      const colInProgress = document.getElementById('col-inprogress-list');
+      const inProgressItems = data.inProgressServices || [];
+      if (inProgressItems.length === 0) {
+        colInProgress.innerHTML = '<div style="text-align:center;padding:40px 10px;color:var(--text-secondary);font-size:0.9rem;">No chairs currently active. Call a waiting customer!</div>';
+      } else {
+        colInProgress.innerHTML = inProgressItems.map(item => `
+          <div class="queue-item-card" style="border-left:4px solid var(--accent-amber);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span class="queue-token-tag">#${escapeHtml(item.tokenNumber)}</span>
+              <span class="position-pill" style="background:#FEF3C7;color:#92400E;border-color:#FCD34D;">${item.queueStatus.toUpperCase()}</span>
+            </div>
+            <div style="font-size:1rem;font-weight:700;margin:4px 0 2px 0;color:var(--navy-primary);">${escapeHtml(item.customerName)}</div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);">✂️ ${escapeHtml(item.serviceName)} • ⏱ ${item.estimatedDurationMinutes} min</div>
+            <div style="font-size:0.85rem;color:#B45309;font-weight:700;margin-top:2px;">Stylist: ${escapeHtml(item.staffName)}</div>
+            <div class="queue-btn-group">
+              <button class="btn-action-sm btn-complete" onclick="changeQueueStatus('${item._id}', 'completed')">✓ Mark Completed</button>
+              <button class="btn-action-sm btn-cancel" onclick="changeQueueStatus('${item._id}', 'cancelled')">Cancel</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Col 2: Waiting
+      const colWaiting = document.getElementById('col-waiting-list');
+      const waitingItems = data.waitingCustomers || [];
+      if (waitingItems.length === 0) {
+        colWaiting.innerHTML = '<div style="text-align:center;padding:40px 10px;color:var(--text-secondary);font-size:0.9rem;">Waiting queue is clear. Ready for walk-ins!</div>';
+      } else {
+        colWaiting.innerHTML = waitingItems.map((item, idx) => `
+          <div class="queue-item-card" style="border-left:4px solid var(--navy-primary);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <div>
+                <span class="position-pill" style="margin-right:6px;">#${item.position || (idx + 1)} in line</span>
+                <span class="queue-token-tag">#${escapeHtml(item.tokenNumber)}</span>
+              </div>
+              <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted);">${item.estimatedWaitMinutes}m wait</span>
+            </div>
+            <div style="font-size:1rem;font-weight:700;margin:4px 0 2px 0;color:var(--navy-primary);">${escapeHtml(item.customerName)}</div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);">✂️ ${escapeHtml(item.serviceName)}</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Stylist: ${escapeHtml(item.staffName || 'Any Specialist')}</div>
+            <div class="queue-btn-group">
+              <button class="btn-action-sm btn-call" onclick="changeQueueStatus('${item._id}', 'called')">📢 Call Customer</button>
+              <button class="btn-action-sm btn-start" onclick="changeQueueStatus('${item._id}', 'in-service')">▶ Start Service</button>
+              <button class="btn-action-sm btn-cancel" onclick="changeQueueStatus('${item._id}', 'cancelled')">Cancel</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Col 3: Completed
+      const colCompleted = document.getElementById('col-completed-list');
+      const completedItems = data.completedToday || [];
+      if (completedItems.length === 0) {
+        colCompleted.innerHTML = '<div style="text-align:center;padding:40px 10px;color:var(--text-secondary);font-size:0.9rem;">No services completed yet today.</div>';
+      } else {
+        colCompleted.innerHTML = completedItems.map(item => `
+          <div class="queue-item-card" style="opacity:0.85;border-left:4px solid #10B981;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span class="queue-token-tag" style="font-size:1.05rem;">#${escapeHtml(item.tokenNumber)}</span>
+              <span class="position-pill" style="background:#D1FAE5;color:#065F46;border-color:#A7F3D0;">DONE</span>
+            </div>
+            <div style="font-weight:700;color:var(--navy-primary);margin:2px 0;">${escapeHtml(item.customerName)}</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(item.serviceName)} • Stylist: ${escapeHtml(item.staffName)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function changeQueueStatus(queueId, newStatus) {
+      try {
+        await window.queuelessApi.patch(`/queue/${queueId}/status`, { queueStatus: newStatus });
+        await loadLiveQueue();
+      } catch (err) {
+        alert(err.message || 'Failed to update queue item.');
+      }
+    }
+
+    /**
+     * Appointments Tab
+     */
+    async function loadDashboardAppointments() {
+      if (!selectedSalonId) return;
+      const tbody = document.getElementById('appointments-tbody');
+      const emptyState = document.getElementById('appointments-empty-state');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:25px;">Loading appointments...</td></tr>';
+      emptyState.style.display = 'none';
+
+      const date = document.getElementById('dash-date-filter').value;
+      const status = document.getElementById('dash-status-filter').value;
+
+      try {
+        const queryParams = new URLSearchParams();
+        if (date) queryParams.set('date', date);
+        if (status) queryParams.set('status', status);
+
+        const res = await window.queuelessApi.get(`/salons/${selectedSalonId}/appointments?${queryParams.toString()}`);
+        const appointments = res.data || [];
+
+        if (appointments.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        tbody.innerHTML = appointments.map(a => `
+          <tr>
+            <td><strong>#${escapeHtml(a.tokenNumber || '—')}</strong></td>
+            <td>🕒 ${escapeHtml(a.time || '')}</td>
+            <td>
+              <strong>${escapeHtml(a.customerName)}</strong>
+              <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(a.customerPhone || '')}</div>
+            </td>
+            <td>${escapeHtml(a.serviceId?.serviceName || 'Custom Service')}</td>
+            <td>${escapeHtml(a.staffId?.name || 'Any Stylist')}</td>
+            <td style="font-weight:700;color:var(--navy-primary);">₹${a.serviceId?.price || 0}</td>
+            <td>
+              <span class="tag" style="background:#EFE8DF;color:var(--navy-primary);">${a.status}</span>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#DC2626;padding:20px;text-align:center;">${err.message || 'Failed to load appointments.'}</td></tr>`;
+      }
+    }
+
+    /**
+     * Services Tab Management (Admin & Owner)
+     */
+    async function loadServicesTable() {
+      if (!selectedSalonId) return;
+      const tbody = document.getElementById('services-tbody');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">Loading services...</td></tr>';
+
+      try {
+        const res = await window.queuelessApi.get(`/salons/${selectedSalonId}/services`);
+        const services = res.services || [];
+
+        if (services.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-secondary);">No services in catalog yet. Click "+ Add New Service" above.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = services.map(s => `
+          <tr>
+            <td><strong>${escapeHtml(s.serviceName)}</strong></td>
+            <td><span class="tag">${escapeHtml(s.category || 'Hair')}</span></td>
+            <td style="font-weight:800;color:var(--navy-primary);">₹${s.price}</td>
+            <td>⏱ ${s.durationMinutes} min</td>
+            <td style="color:var(--text-secondary);font-size:0.85rem;">${escapeHtml(s.description || '—')}</td>
+            <td>
+              <button class="btn btn-ghost btn-sm" style="color:#DC2626;border-color:rgba(220,38,38,0.3);" onclick="handleDeleteService('${s._id}')">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#DC2626;padding:20px;">${err.message || 'Failed to load services.'}</td></tr>`;
+      }
+    }
+
+    async function handleDeleteService(serviceId) {
+      if (!confirm('Are you sure you want to remove this service from this salon catalogue?')) return;
+      try {
+        await window.queuelessApi.delete(`/services/${serviceId}`);
+        await loadServicesTable();
+        await loadSalonMeta();
+      } catch (err) {
+        alert(err.message || 'Failed to delete service.');
+      }
+    }
+
+    /**
+     * Staff Tab Management (Admin & Owner)
+     */
+    async function loadStaffTable() {
+      if (!selectedSalonId) return;
+      const tbody = document.getElementById('staff-tbody');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">Loading stylists...</td></tr>';
+
+      try {
+        const res = await window.queuelessApi.get(`/salons/${selectedSalonId}/staff`);
+        const staffList = res.staff || [];
+
+        if (staffList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-secondary);">No stylists listed yet. Click "+ Add Stylist" above.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = staffList.map(st => `
+          <tr>
+            <td><strong>${escapeHtml(st.name)}</strong></td>
+            <td><span class="tag" style="background:#FEF3C7;color:#92400E;">${escapeHtml(st.roleTitle || 'Stylist')}</span></td>
+            <td>🕒 ${st.workingSchedule?.startTime || '09:00'} – ${st.workingSchedule?.endTime || '20:00'}</td>
+            <td>${st.weeklyHolidays && st.weeklyHolidays.length > 0 ? st.weeklyHolidays.join(', ') : 'None'}</td>
+            <td>${st.phone ? escapeHtml(st.phone) : '—'}</td>
+            <td>
+              <button class="btn btn-ghost btn-sm" style="color:#DC2626;border-color:rgba(220,38,38,0.3);" onclick="handleDeleteStaff('${st._id}')">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#DC2626;padding:20px;">${err.message || 'Failed to load staff.'}</td></tr>`;
+      }
+    }
+
+    async function handleDeleteStaff(staffId) {
+      if (!confirm('Are you sure you want to remove this stylist from the team?')) return;
+      try {
+        await window.queuelessApi.delete(`/staff/${staffId}`);
+        await loadStaffTable();
+        await loadSalonMeta();
+      } catch (err) {
+        alert(err.message || 'Failed to delete stylist.');
+      }
+    }
+
+    /**
+     * Salon Profile Settings Form
+     */
+    async function populateSalonEditForm() {
+      if (!selectedSalonId) return;
+      try {
+        const res = await window.queuelessApi.get(`/salons/${selectedSalonId}`);
+        const s = res.salon;
+
+        document.getElementById('edit-salon-name').value = s.salonName || '';
+        document.getElementById('edit-salon-desc').value = s.description || '';
+        document.getElementById('edit-salon-phone').value = s.phone || '';
+        document.getElementById('edit-salon-city').value = s.city || '';
+        document.getElementById('edit-opening-hours').value = s.openingHours || '09:00';
+        document.getElementById('edit-closing-hours').value = s.closingHours || '20:00';
+        document.getElementById('edit-weekly-holidays').value = (s.weeklyHolidays || []).join(', ');
+
+        document.getElementById('salon-edit-heading').innerText = `Edit ${s.salonName} Profile`;
+      } catch (err) {
+        console.error('Failed to load salon details for edit:', err);
+      }
+    }
+
+    async function handleSalonEditSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('salon-edit-alert');
+      const submitBtn = document.getElementById('save-salon-btn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Saving changes...';
+
+      const salonName = document.getElementById('edit-salon-name').value.trim();
+      const description = document.getElementById('edit-salon-desc').value.trim();
+      const phone = document.getElementById('edit-salon-phone').value.trim();
+      const city = document.getElementById('edit-salon-city').value.trim();
+      const openingHours = document.getElementById('edit-opening-hours').value;
+      const closingHours = document.getElementById('edit-closing-hours').value;
+      const holidaysStr = document.getElementById('edit-weekly-holidays').value.trim();
+      const weeklyHolidays = holidaysStr ? holidaysStr.split(',').map(h => h.trim()).filter(Boolean) : [];
+
+      try {
+        await window.queuelessApi.patch(`/salons/${selectedSalonId}`, {
+          salonName, description, phone, city, openingHours, closingHours, weeklyHolidays
+        });
+
+        alertBox.className = 'alert alert-success';
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Salon profile updated successfully!';
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'block';
+        alertBox.innerText = err.message || 'Failed to update salon profile.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Save Salon Profile Settings';
+      }
+    }
+
+    /**
+     * Analytics Tab
+     */
+    async function loadSalonAnalytics() {
+      if (!selectedSalonId) return;
+      try {
+        const res = await window.queuelessApi.get(`/salons/${selectedSalonId}/analytics`);
+        const { metrics, salonName } = res.data;
+
+        document.getElementById('analytics-salon-title').innerText = `${salonName} — Business Analytics`;
+        document.getElementById('ana-total-appt').innerText = metrics.totalAppointments;
+        document.getElementById('ana-completed-appt').innerText = metrics.completedAppointments;
+        document.getElementById('ana-revenue').innerText = `₹${metrics.estimatedRevenue}`;
+        document.getElementById('ana-walkins').innerText = metrics.walkInCustomers;
+      } catch (err) {
+        console.error('Failed to load salon analytics:', err);
+      }
+    }
+
+    /**
+     * ========================================================
+     * SUPER ADMIN CENTRAL TAB (Strictly Single Super Admin)
+     * ========================================================
+     */
+    async function loadAdminOverview() {
+      try {
+        const [ovRes, detailedRes, usersRes] = await Promise.all([
+          window.queuelessApi.get('/admin/overview'),
+          window.queuelessApi.getAdminSalonsDetailed(),
+          window.queuelessApi.get('/admin/users')
+        ]);
+
+        const ov = ovRes.data;
+        document.getElementById('adm-total-users').innerText = ov.users.total;
+        document.getElementById('adm-users-breakdown').innerText = `${ov.users.customers} Customers • ${ov.users.shopkeepers} Shopkeepers`;
+        document.getElementById('adm-total-salons').innerText = ov.salons.total;
+        document.getElementById('adm-salons-breakdown').innerText = `${ov.salons.active} Active Salons`;
+        document.getElementById('adm-total-appts').innerText = ov.operations.totalAppointments;
+        document.getElementById('adm-total-tokens').innerText = ov.operations.totalQueueTokens;
+
+        // Render Detailed Salons Directorate
+        const detailedSalons = detailedRes.data || [];
+        const detailedTbody = document.getElementById('adm-detailed-salons-tbody');
+        
+        if (detailedSalons.length === 0) {
+          detailedTbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:25px;">No salons registered. Click "+ Onboard New Salon & Owner" above.</td></tr>';
+        } else {
+          detailedTbody.innerHTML = detailedSalons.map(s => {
+            const ownerName = s.ownerId?.name || 'Owner (Unassigned)';
+            const ownerEmail = s.ownerId?.email || '—';
+            const ownerPhone = s.ownerId?.phone || '—';
+            const servCount = s.stats?.servicesCount || (s.services?.length || 0);
+            const staffCount = s.stats?.staffCount || (s.staff?.length || 0);
+            const apptCount = s.stats?.totalAppointments || 0;
+
+            return `
+              <tr>
+                <td>
+                  <strong>${escapeHtml(s.salonName)}</strong>
+                  <div style="font-size:0.78rem;color:var(--text-muted);">${s.status.toUpperCase()}</div>
+                </td>
+                <td>
+                  <strong>${escapeHtml(ownerName)}</strong>
+                  <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(ownerEmail)} • 📞 ${escapeHtml(ownerPhone)}</div>
+                </td>
+                <td>${escapeHtml(s.city || '')}, ${escapeHtml(s.state || '')}</td>
+                <td><span class="position-pill">${servCount} services</span></td>
+                <td><span class="position-pill">${staffCount} stylists</span></td>
+                <td><strong>${apptCount}</strong></td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;padding:4px 8px;" onclick="selectAndManageSalon('${s._id}')">
+                      ✏️ Manage Catalogue
+                    </button>
+                    <button class="btn btn-ghost btn-sm" style="font-size:0.75rem;padding:4px 8px;color:#DC2626;border-color:rgba(220,38,38,0.3);" onclick="handleAdminDeleteSalon('${s._id}', '${escapeHtml(s.salonName)}')">
+                      🗑️ Remove Shop
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Render Users Table
+        const usersTbody = document.getElementById('adm-users-tbody');
+        usersTbody.innerHTML = (usersRes.data || []).map(u => `
+          <tr>
+            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>${escapeHtml(u.email || '—')}</td>
+            <td>${escapeHtml(u.phone || '—')}</td>
+            <td>
+              <span class="tag" style="${u.role === 'admin' ? 'background:#FEF3C7;color:#92400E;font-weight:800;' : ''}">${u.role.toUpperCase()}</span>
+            </td>
+            <td><span class="position-pill">${u.accountStatus}</span></td>
+            <td>
+              ${u.role !== 'admin' ? `
+                <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:0.75rem;" onclick="handleToggleUserStatus('${u._id}', '${u.accountStatus === 'active' ? 'suspended' : 'active'}')">
+                  ${u.accountStatus === 'active' ? 'Suspend' : 'Activate'}
+                </button>
+              ` : '<span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">Admin Protected</span>'}
+            </td>
+          </tr>
+        `).join('');
+
+        // Also load the completed services audit trail
+        await loadCompletedServicesAudit();
+
+      } catch (err) {
+        console.error('Failed to load admin overview:', err);
+      }
+    }
+
+    /**
+     * Switch Active Salon and jump to Services tab
+     */
+    function selectAndManageSalon(salonId) {
+      selectedSalonId = salonId;
+      document.getElementById('dash-salon-select').value = salonId;
+      switchAdminTab('services');
+    }
+
+    /**
+     * Admin permanently removes a salon
+     */
+    async function handleAdminDeleteSalon(salonId, salonName) {
+      const confirmPrompt = confirm(`⚠️ Are you sure you want to PERMANENTLY REMOVE "${salonName}"?\n\nThis will delete the salon, its service menu, staff team, appointments, and queue tokens.\n\nOnly the Platform Administrator can perform this action.`);
+      if (!confirmPrompt) return;
+
+      try {
+        const res = await window.queuelessApi.deleteSalon(salonId);
+        alert(`🏢 Salon "${salonName}" deleted successfully.`);
+        await loadUserSalons();
+        await loadAdminOverview();
+      } catch (err) {
+        alert(err.message || 'Failed to delete salon.');
+      }
+    }
+
+    /**
+     * Load Platform Completed Services Audit
+     */
+    async function loadCompletedServicesAudit() {
+      const tbody = document.getElementById('adm-services-audit-tbody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:15px;">Loading audit trail...</td></tr>';
+
+      try {
+        const res = await window.queuelessApi.getAdminServicesAudit();
+        const records = res.data || [];
+
+        if (records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:25px;color:var(--text-secondary);">No completed services recorded yet. Completed salon appointments will appear here.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = records.map(r => `
+          <tr>
+            <td><strong>#${escapeHtml(r.tokenNumber || '—')}</strong></td>
+            <td><strong>${escapeHtml(r.salonName)}</strong> <span style="font-size:0.75rem;color:var(--text-muted);">(${escapeHtml(r.salonCity)})</span></td>
+            <td>${escapeHtml(r.serviceName)} <span class="tag" style="font-size:0.7rem;">${escapeHtml(r.category)}</span></td>
+            <td>${escapeHtml(r.customerName)}</td>
+            <td>${escapeHtml(r.customerPhone)}</td>
+            <td>${escapeHtml(r.stylistName)}</td>
+            <td style="font-weight:800;color:var(--navy-primary);">₹${r.price}</td>
+            <td style="font-size:0.82rem;color:var(--text-secondary);">${r.appointmentDate} ${r.time ? '• ' + r.time : ''}</td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:#DC2626;padding:15px;text-align:center;">${err.message || 'Failed to load audit.'}</td></tr>`;
+      }
+    }
+
+    async function handleToggleUserStatus(userId, accountStatus) {
+      try {
+        await window.queuelessApi.patch(`/admin/users/${userId}/status`, { accountStatus });
+        await loadAdminOverview();
+      } catch (err) {
+        alert(err.message || 'Failed to update user status.');
+      }
+    }
+
+    /**
+     * Modals Open / Close Helpers
+     */
+    function openAdminOnboardModal() {
+      document.getElementById('admin-onboard-alert').style.display = 'none';
+      document.getElementById('admin-onboard-form').reset();
+      document.getElementById('admin-onboard-modal-backdrop').style.display = 'flex';
+    }
+    function closeAdminOnboardModal() {
+      document.getElementById('admin-onboard-modal-backdrop').style.display = 'none';
+    }
+
+    function openWalkInModal() {
+      document.getElementById('walkin-modal-alert').style.display = 'none';
+      document.getElementById('walkin-form').reset();
+      document.getElementById('walkin-modal-backdrop').style.display = 'flex';
+    }
+    function closeWalkInModal() {
+      document.getElementById('walkin-modal-backdrop').style.display = 'none';
+    }
+
+    function openAddServiceModal() {
+      document.getElementById('add-service-modal-alert').style.display = 'none';
+      document.getElementById('add-service-form').reset();
+      document.getElementById('add-service-modal-backdrop').style.display = 'flex';
+    }
+    function closeAddServiceModal() {
+      document.getElementById('add-service-modal-backdrop').style.display = 'none';
+    }
+
+    function openAddStaffModal() {
+      document.getElementById('add-staff-modal-alert').style.display = 'none';
+      document.getElementById('add-staff-form').reset();
+      document.getElementById('add-staff-modal-backdrop').style.display = 'flex';
+    }
+    function closeAddStaffModal() {
+      document.getElementById('add-staff-modal-backdrop').style.display = 'none';
+    }
+
+    function handleWalkInServiceChange() {
+      const select = document.getElementById('walkin-service');
+      const opt = select.options[select.selectedIndex];
+      const duration = opt ? opt.getAttribute('data-duration') : 30;
+      if (duration) document.getElementById('walkin-duration').value = duration;
+    }
+
+    /**
+     * Admin Submits New Salon & Owner
+     */
+    async function handleAdminOnboardSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('admin-onboard-alert');
+      const submitBtn = document.getElementById('onb-submit-btn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Onboarding Salon & Owner...';
+
+      const ownerName = document.getElementById('onb-owner-name').value.trim();
+      const ownerEmail = document.getElementById('onb-owner-email').value.trim();
+      const ownerPhone = document.getElementById('onb-owner-phone').value.trim();
+      const ownerPassword = document.getElementById('onb-owner-password').value;
+
+      const salonName = document.getElementById('onb-salon-name').value.trim();
+      const description = document.getElementById('onb-salon-desc').value.trim();
+      const address = document.getElementById('onb-salon-addr').value.trim();
+      const city = document.getElementById('onb-salon-city').value.trim();
+      const state = document.getElementById('onb-salon-state').value.trim();
+      const pincode = document.getElementById('onb-salon-pin').value.trim();
+      const phone = document.getElementById('onb-salon-phone').value.trim();
+      const openingHours = document.getElementById('onb-salon-open').value;
+      const closingHours = document.getElementById('onb-salon-close').value;
+      const holidaysStr = document.getElementById('onb-salon-holidays').value.trim();
+      const weeklyHolidays = holidaysStr ? holidaysStr.split(',').map(h => h.trim()).filter(Boolean) : [];
+
+      try {
+        const payload = {
+          ownerName, ownerEmail, ownerPhone, ownerPassword,
+          salonName, description, address, city, state, pincode, phone,
+          openingHours, closingHours, weeklyHolidays,
+          latitude: 28.7525, longitude: 77.5020
+        };
+
+        const res = await window.queuelessApi.onboardSalon(payload);
+        closeAdminOnboardModal();
+        alert(`🏢 Salon "${res.salon.salonName}" and owner account "${res.owner.name}" registered successfully!`);
+        await loadUserSalons();
+        await loadAdminOverview();
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'block';
+        alertBox.innerText = err.message || 'Failed to onboard salon.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Register Salon & Owner Profile ➜';
+      }
+    }
+
+    async function handleWalkInSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('walkin-modal-alert');
+      const submitBtn = document.getElementById('walkin-submit-btn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Inserting into Queue...';
+
+      const customerName = document.getElementById('walkin-cust-name').value.trim();
+      const customerPhone = document.getElementById('walkin-cust-phone').value.trim();
+      const serviceId = document.getElementById('walkin-service').value;
+      const staffId = document.getElementById('walkin-staff').value || null;
+      const notes = document.getElementById('walkin-notes').value.trim();
+
+      try {
+        const res = await window.queuelessApi.post(`/queue/${selectedSalonId}/walk-in`, {
+          customerName, customerPhone, serviceId, staffId, notes
+        });
+        closeWalkInModal();
+        alert(`🎉 Walk-in customer registered! Token assigned: #${res.data.tokenNumber}`);
+        await loadLiveQueue();
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'block';
+        alertBox.innerText = err.message || 'Failed to add walk-in.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Generate Token & Insert into Queue ➜';
+      }
+    }
+
+    async function handleAddServiceSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('add-service-modal-alert');
+      const submitBtn = document.getElementById('add-service-submit-btn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Saving Service...';
+
+      const serviceName = document.getElementById('new-serv-name').value.trim();
+      const category = document.getElementById('new-serv-category').value;
+      const price = Number(document.getElementById('new-serv-price').value);
+      const durationMinutes = Number(document.getElementById('new-serv-duration').value);
+      const description = document.getElementById('new-serv-desc').value.trim();
+
+      try {
+        await window.queuelessApi.post(`/salons/${selectedSalonId}/services`, {
+          serviceName, category, price, durationMinutes, description
+        });
+
+        closeAddServiceModal();
+        alert('✂️ Service added to catalogue!');
+        await loadServicesTable();
+        await loadSalonMeta();
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'block';
+        alertBox.innerText = err.message || 'Failed to add service.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Save Service to Catalog ➜';
+      }
+    }
+
+    async function handleAddStaffSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('add-staff-modal-alert');
+      const submitBtn = document.getElementById('add-staff-submit-btn');
+
+      alertBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Adding Stylist...';
+
+      const name = document.getElementById('new-staff-name').value.trim();
+      const phone = document.getElementById('new-staff-phone').value.trim();
+      const startTime = document.getElementById('new-staff-start').value;
+      const endTime = document.getElementById('new-staff-end').value;
+      const holidaysStr = document.getElementById('new-staff-holidays').value.trim();
+      const weeklyHolidays = holidaysStr ? holidaysStr.split(',').map(h => h.trim()).filter(Boolean) : [];
+
+      try {
+        await window.queuelessApi.post(`/salons/${selectedSalonId}/staff`, {
+          name, phone, workingSchedule: { startTime, endTime }, weeklyHolidays
+        });
+
+        closeAddStaffModal();
+        alert('👥 Stylist added to roster!');
+        await loadStaffTable();
+        await loadSalonMeta();
+      } catch (err) {
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'block';
+        alertBox.innerText = err.message || 'Failed to add stylist.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Add Stylist to Team ➜';
+      }
+    }
+
+    async function loadSalonMeta() {
+      if (!selectedSalonId) return;
+      try {
+        const [servRes, staffRes] = await Promise.all([
+          window.queuelessApi.get(`/salons/${selectedSalonId}/services`),
+          window.queuelessApi.get(`/salons/${selectedSalonId}/staff`)
+        ]);
+
+        currentSalonServices = servRes.services || [];
+        currentSalonStaff = staffRes.staff || [];
+
+        const servSelect = document.getElementById('walkin-service');
+        if (servSelect) {
+          servSelect.innerHTML = '<option value="">-- Choose Service --</option>' +
+            currentSalonServices.map(s => `
+              <option value="${s._id}" data-duration="${s.durationMinutes}">${escapeHtml(s.serviceName)} (₹${s.price} • ${s.durationMinutes}m)</option>
+            `).join('');
+        }
+
+        const staffSelect = document.getElementById('walkin-staff');
+        if (staffSelect) {
+          staffSelect.innerHTML = '<option value="">Any Available Specialist</option>' +
+            currentSalonStaff.map(st => `
+              <option value="${st._id}">${escapeHtml(st.name)} (${escapeHtml(st.roleTitle || 'Stylist')})</option>
+            `).join('');
+        }
+      } catch (e) {
+        console.warn('Could not load salon meta:', e);
+      }
+    }
+
+    function handleLogout() {
+      window.queuelessApi.logout();
+      window.location.reload();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

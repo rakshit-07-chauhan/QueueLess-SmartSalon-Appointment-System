@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authentication — QueueLess Portal</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .auth-container {
+        max-width: 480px;
+        margin: 50px auto;
+        padding: 0 15px;
+      }
+      .auth-tabs {
+        display: flex;
+        background-color: var(--bg-surface-elevated);
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        border: 1px solid var(--border-card);
+        border-bottom: none;
+        overflow: hidden;
+      }
+      .auth-tab {
+        flex: 1;
+        padding: 14px 12px;
+        text-align: center;
+        background: transparent;
+        border: none;
+        font-weight: 700;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.88rem;
+      }
+      .auth-tab.active {
+        background-color: var(--bg-surface);
+        color: var(--navy-primary);
+        border-bottom: 3px solid var(--accent-amber);
+        font-weight: 800;
+      }
+      .auth-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+        padding: 32px;
+        box-shadow: var(--shadow-card);
+      }
+      .onboarding-notice {
+        background: rgba(255, 176, 32, 0.12);
+        border: 1px solid rgba(255, 176, 32, 0.4);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        margin-bottom: 22px;
+        font-size: 0.85rem;
+        color: var(--navy-primary);
+        line-height: 1.5;
+      }
+      .onboarding-notice strong {
+        color: #B45309;
+      }
+      .auth-card h2 {
+        text-align: center;
+        margin-bottom: 6px;
+        color: var(--navy-primary);
+        font-size: 1.45rem;
+      }
+      .auth-subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        margin-bottom: 24px;
+      }
+      .btn-block {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      .demo-credentials-box {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+      }
+      .demo-chip {
+        display: inline-block;
+        background: var(--bg-surface-elevated);
+        border: 1px solid var(--border-card);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: var(--navy-primary);
+        margin: 2px 0;
+        cursor: pointer;
+      }
+      .demo-chip:hover {
+        background: var(--accent-amber);
+        border-color: #E59810;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar (Navy 30%) -->
+    <header class="navbar">
+      <div class="container">
+        <div class="brand-wrapper">
+          <div class="brand-logo-icon">☕</div>
+          <a href="index.html" class="brand">Queue<span>Less</span></a>
+        </div>
+        <nav class="nav-links">
+          <a href="index.html">← Back to Discovery</a>
+          <a href="admin.html">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="auth-container">
+      <!-- Guest Customer Banner -->
+      <div style="background:#FFFFFF;border:1px solid var(--border-card);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:24px;text-align:center;box-shadow:var(--shadow-card);">
+        <div style="font-size:0.95rem;font-weight:800;color:var(--navy-primary);margin-bottom:4px;">✨ Are you a customer booking a service?</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;">Customers do <strong>not</strong> need an account! Pick a nearby salon, choose a stylist, and confirm your ticket with just your mobile number.</p>
+        <a href="index.html#step-1-section" class="btn btn-primary btn-sm">Explore Nearby Salons ➜</a>
+      </div>
+
+      <!-- Role Switcher Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-shopkeeper" onclick="setRole('shopkeeper')">🏢 Salon Owner Sign In</button>
+        <button class="auth-tab" id="tab-admin" onclick="setRole('admin')">🛡️ Super Admin Portal</button>
+      </div>
+
+      <div class="auth-card">
+        <div id="auth-alert" class="alert" style="display:none;"></div>
+
+        <!-- Dynamic Title -->
+        <h2 id="auth-title">Salon Owner Sign In</h2>
+        <p class="auth-subtitle" id="auth-subtitle">Access your live queue console, manage walk-ins, and view appointments.</p>
+
+        <!-- Onboarding Notice for Salon Owners -->
+        <div class="onboarding-notice" id="onboarding-notice">
+          <strong>🔒 Admin-Governed Onboarding:</strong> Salon owner accounts and shop profiles are registered exclusively by the <strong>Platform Administrator</strong>. Once your shop is registered, sign in with your admin-assigned credentials below.
+        </div>
+
+        <!-- Unified Login Form -->
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div class="field">
+            <label for="email" id="label-email">Registered Email Address</label>
+            <input type="email" id="email" required placeholder="owner@queueless.com" autocomplete="email" />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Sign In to Dashboard ➜</button>
+        </form>
+
+        <!-- Quick Credentials Helper for Demo & Evaluation -->
+        <div class="demo-credentials-box">
+          <div style="font-weight:700;color:var(--navy-primary);margin-bottom:6px;">💡 Quick Demo Sign In:</div>
+          <div style="margin-bottom:4px;">
+            <strong>Super Admin:</strong>
+            <span class="demo-chip" onclick="fillCreds('admin@queueless.com', 'Password123!')">admin@queueless.com</span>
+          </div>
+          <div>
+            <strong>Salon Owner:</strong>
+            <span class="demo-chip" onclick="fillCreds('owner1@queueless.com', 'Password123!')">owner1@queueless.com</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+      let currentRole = 'shopkeeper'; // 'shopkeeper' | 'admin'
+
+      function setRole(role) {
+        currentRole = role;
+        document.getElementById('tab-shopkeeper').classList.toggle('active', role === 'shopkeeper');
+        document.getElementById('tab-admin').classList.toggle('active', role === 'admin');
+
+        const title = document.getElementById('auth-title');
+        const subtitle = document.getElementById('auth-subtitle');
+        const notice = document.getElementById('onboarding-notice');
+        const emailInput = document.getElementById('email');
+
+        if (role === 'admin') {
+          title.innerText = 'Platform Administrator Sign In';
+          subtitle.innerText = 'Highest security administrative access for platform oversight, shop onboarding, and catalogue control.';
+          notice.innerHTML = '<strong>🛡️ Single Super Admin System:</strong> Antigravity security rules strictly enforce exactly <strong>one</strong> platform administrator with ultimate authority over all salons, services, and staff.';
+          emailInput.placeholder = 'admin@queueless.com';
+        } else {
+          title.innerText = 'Salon Owner Sign In';
+          subtitle.innerText = 'Access your live queue console, manage walk-ins, and view appointments.';
+          notice.innerHTML = '<strong>🔒 Admin-Governed Onboarding:</strong> Salon owner accounts and shop profiles are registered exclusively by the <strong>Platform Administrator</strong>. Once your shop is registered, sign in with your admin-assigned credentials below.';
+          emailInput.placeholder = 'owner1@queueless.com';
+        }
+        hideAlert();
+      }
+
+      function fillCreds(email, password) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = password;
+      }
+
+      function showAlert(message, type = 'error') {
+        const alertBox = document.getElementById('auth-alert');
+        alertBox.className = `alert alert-${type}`;
+        alertBox.innerText = message;
+        alertBox.style.display = 'block';
+      }
+
+      function hideAlert() {
+        const alertBox = document.getElementById('auth-alert');
+        alertBox.style.display = 'none';
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        hideAlert();
+
+        const submitBtn = document.getElementById('submit-btn');
+        const originalText = submitBtn.innerText;
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Authenticating...';
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        try {
+          const response = await window.queuelessApi.login(email, password);
+          showAlert(`Authentication successful! Welcome, ${response.user.name}.`, 'success');
+
+          setTimeout(() => {
+            window.location.href = 'admin.html';
+          }, 600);
+        } catch (err) {
+          showAlert(err.message || 'Authentication failed. Please verify your credentials.');
+          submitBtn.disabled = false;
+          submitBtn.innerText = originalText;
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('role') === 'admin') {
+          setRole('admin');
+        } else {
+          setRole('shopkeeper');
+        }
+      });
+    </script>
+  </body>
+</html>
